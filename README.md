@@ -6,6 +6,11 @@
 
 HomeFix is a web application designed to help users organize and manage household appliances, maintenance schedules and repair history.
 
+## Live Demo
+
+- **Application:** [https://jaankollamaa.github.io/homefix/](https://jaankollamaa.github.io/homefix/)
+- **Development diary:** [https://jaankollamaa.github.io/homefix/#diary](https://jaankollamaa.github.io/homefix/#diary)
+
 ## 2. Project Purpose
 
 The purpose of HomeFix is to provide a centralized place where users can manage information about their household appliances and keep track of their maintenance.
@@ -121,7 +126,7 @@ The development process will be divided into the following stages:
 
 The project will be considered complete when the following requirements are met:
 
-- [✔] Users can add, edit and delete household appliances.
+- [x] Users can add, edit and delete household appliances.
 - [ ] Users can create maintenance tasks and assign due dates.
 - [ ] Users can mark maintenance tasks as completed.
 - [ ] Users can record appliance repairs and associated costs.
