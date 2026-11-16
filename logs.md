@@ -69,3 +69,26 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** Not applicable.
 **What I learned:** How to keep a development diary that can later become blog posts.
 **Next:** Start working on Phase 4 and submit the repository link in Kriit.
+
+## 2026-11-16 – Dev Diary page and Windows 95/98 redesign
+**Phase:** Extra features
+**What I did:**
+- Added a "Dev Diary" item to the navigation, below Repair History, with a page that loads `logs.md` and shows the entries newest first.
+- Wrote a small Markdown renderer for headings, lists, bold text and code, so the diary displays nicely.
+- Restyled the whole app to look like Windows 95/98: teal desktop, gray application window, navy title bars and raised and sunken 3D bevels.
+- Turned card headings into title bars, so appliance cards, forms, diary entries and the delete dialog look like small windows.
+- Kept dark mode as a charcoal variant, made the window title show the current page, and turned the mobile bottom bar into a taskbar.
+**Files changed:** index.html, js/main.js, js/views/diary.js, js/markdown.js, css/styles.css
+**Decisions and why:**
+- `logs.md` stays the single source of truth, so the diary page updates whenever I add an entry.
+- A small custom Markdown renderer instead of a library: no new dependency, and it builds elements with `textContent`, so file content can never run as HTML.
+- The diary view writes into its own section, so a slow download can't overwrite another page if I navigate away.
+- The redesign is almost entirely CSS. The page views did not change, which shows why structure and styling are kept separate.
+- The 3D bevels are built from CSS variables, so both themes recolor them automatically.
+- System fonts only, to avoid an external dependency.
+- The content scrolls inside the window, so the sidebar and the dark mode switch always stay visible.
+- The Dev Diary styles were folded into the new stylesheet.
+**Problems and fixes:** No problems found during manual testing.
+**Tested:** I went through the manual test checklists for the diary page and the redesign (navigation, light and dark mode, error handling, mobile layout) and everything worked. No automated tests yet.
+**What I learned:** How `fetch` and `async`/`await` work, why a request can finish after I have left the page, why browsers block `fetch` on `file://` addresses, how CSS `box-shadow` can create 3D bevels, why grid rows need `minmax(0, 1fr)` for inner scrolling, and why the order of CSS rules matters.
+**Next:** Return to Phase 4, maintenance tracking.

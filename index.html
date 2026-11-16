@@ -19,35 +19,52 @@
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar">
-      <div class="brand">HomeFix</div>
+    <!-- Decorative window title bar (hidden from screen readers) -->
+    <div class="titlebar" aria-hidden="true">
+      <span class="titlebar-icon">🏠</span>
+      <span class="titlebar-text" id="titlebar-text">HomeFix</span>
+      <span class="titlebar-buttons">
+        <span class="titlebar-button">_</span>
+        <span class="titlebar-button">□</span>
+        <span class="titlebar-button">×</span>
+      </span>
+    </div>
 
-      <nav class="nav" aria-label="Main navigation">
-        <a class="nav-link" href="#dashboard" data-route="dashboard">
-          <span class="nav-icon" aria-hidden="true">🏠</span>
-          <span class="nav-label">Dashboard</span>
-        </a>
-        <a class="nav-link" href="#appliances" data-route="appliances">
-          <span class="nav-icon" aria-hidden="true">🧺</span>
-          <span class="nav-label">My Appliances</span>
-        </a>
-        <a class="nav-link" href="#maintenance" data-route="maintenance">
-          <span class="nav-icon" aria-hidden="true">🛠️</span>
-          <span class="nav-label">Maintenance</span>
-        </a>
-        <a class="nav-link" href="#repairs" data-route="repairs">
-          <span class="nav-icon" aria-hidden="true">📋</span>
-          <span class="nav-label">Repair History</span>
-        </a>
-      </nav>
+    <div class="window-body">
+      <aside class="sidebar">
+        <div class="brand">HomeFix</div>
 
-      <button type="button" class="theme-switch" id="theme-toggle"
-              role="switch" aria-checked="false" aria-label="Dark mode">
-        <span class="switch-thumb" aria-hidden="true"></span>
-      </button>
-    </aside>
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-link" href="#dashboard" data-route="dashboard">
+            <span class="nav-icon" aria-hidden="true">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-link" href="#appliances" data-route="appliances">
+            <span class="nav-icon" aria-hidden="true">🧺</span>
+            <span class="nav-label">My Appliances</span>
+          </a>
+          <a class="nav-link" href="#maintenance" data-route="maintenance">
+            <span class="nav-icon" aria-hidden="true">🛠️</span>
+            <span class="nav-label">Maintenance</span>
+          </a>
+          <a class="nav-link" href="#repairs" data-route="repairs">
+            <span class="nav-icon" aria-hidden="true">📋</span>
+            <span class="nav-label">Repair History</span>
+          </a>
+          <a class="nav-link" href="#diary" data-route="diary">
+            <span class="nav-icon" aria-hidden="true">📓</span>
+            <span class="nav-label">Dev Diary</span>
+          </a>
+        </nav>
 
-    <main class="content" id="content"></main>
+        <button type="button" class="theme-switch" id="theme-toggle"
+                role="switch" aria-checked="false" aria-label="Dark mode">
+          <span class="switch-thumb" aria-hidden="true"></span>
+        </button>
+      </aside>
+
+      <main class="content" id="content"></main>
+    </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
