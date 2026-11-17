@@ -635,3 +635,117 @@ h1, h2, p {
     box-shadow: none;
   }
 }
+/* ---------- Maintenance ---------- */
+
+/* Textareas look like the other inputs. */
+.field textarea {
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  background: var(--field-bg);
+  color: var(--text);
+  box-shadow: var(--bevel-sunken);
+  font: inherit;
+  resize: vertical;
+}
+
+.field textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+/* A form field that spans the whole row. */
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.card a {
+  color: var(--focus);
+}
+
+.task-group {
+  margin-bottom: 16px;
+}
+
+/* The overdue window gets a red title bar. */
+.task-group-overdue h2 {
+  background: linear-gradient(90deg, #800000, #c04040);
+}
+
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.task:first-child {
+  padding-top: 0;
+}
+
+.task:last-child {
+  padding-bottom: 0;
+}
+
+.task + .task {
+  border-top: 1px solid var(--shadow);
+}
+
+.task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.task-meta {
+  color: var(--muted);
+}
+
+.task-meta-overdue {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.task-description {
+  overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--darkshadow);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-overdue {
+  background: #800000;
+}
+
+.status-upcoming {
+  background: #000080;
+}
+
+.status-completed {
+  background: #006400;
+}

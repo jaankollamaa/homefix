@@ -1,15 +1,15 @@
 # HomeFix – Household Maintenance and Repair Tracker
 
+## Live Demo
+
+- **Application:** [https://jaankollamaa.github.io/homefix/](https://jaankollamaa.github.io/homefix/)
+- **Development diary:** [https://jaankollamaa.github.io/homefix/#diary](https://jaankollamaa.github.io/homefix/#diary)
+
 ## 1. Project Name
 
 **HomeFix – Household Maintenance and Repair Tracker**
 
 HomeFix is a web application designed to help users organize and manage household appliances, maintenance schedules and repair history.
-
-## Live Demo
-
-- **Application:** [https://jaankollamaa.github.io/homefix/](https://jaankollamaa.github.io/homefix/)
-- **Development diary:** [https://jaankollamaa.github.io/homefix/#diary](https://jaankollamaa.github.io/homefix/#diary)
 
 ## 2. Project Purpose
 
@@ -86,49 +86,58 @@ LocalStorage keeps data only in one browser on one device. It is not encrypted, 
 
 ## 6. Implementation Plan
 
-The development process will be divided into the following stages:
+The development is divided into nine stages. Stages marked "done" are finished.
 
-### Phase 1 – Planning and Design
-- Define the application structure and functionality.
-- Identify the main user requirements.
-- Design a basic user interface and navigation.
+### Phase 1 – Project Setup and Planning (done)
+- Create the GitHub repository and write the project plan.
+- Establish the folder structure and coding conventions.
+- Define the data models and the application navigation.
 
-### Phase 2 – User Interface Development
-- Create the main application layout.
-- Implement navigation between sections.
-- Design appliance management forms and dashboard elements.
-- Make the interface responsive for different screen sizes.
+### Phase 2 – User Interface (done)
+- Create the main application layout with navigation between sections.
+- Make the interface responsive for desktop and mobile screens.
+- Add a Windows 95/98 inspired visual design with a light and a dark theme.
+- Add a Dev Diary page that displays the project's development log.
 
-### Phase 3 – Core Functionality
-- Implement appliance registration and management.
-- Develop maintenance task creation and tracking.
-- Implement repair history functionality.
-- Add dashboard statistics and summaries.
+### Phase 3 – Appliance Management (done)
+- Implement appliance registration, editing and deletion.
+- Validate user input and confirm destructive actions.
+- Save appliances in LocalStorage.
 
-### Phase 4 – Data Storage
-- Implement LocalStorage.
-- Ensure that user information is saved and retrieved correctly.
-- Test data persistence after refreshing the browser.
+### Phase 4 – Maintenance Tracking (done)
+- Create maintenance tasks and assign them to appliances.
+- Set due dates and calculate upcoming and overdue status automatically.
+- Mark tasks as completed and keep a history of completed tasks.
 
-### Phase 5 – Testing and Improvements
-- Test all implemented features.
+### Phase 5 – Repair History (planned)
+- Record appliance problems, troubleshooting steps, repair dates and costs.
+- Associate repairs with appliances and display the repair history.
+
+### Phase 6 – Dashboard (planned)
+- Calculate appliance and maintenance statistics from the saved data.
+- Display upcoming tasks, overdue tasks and recent activity.
+
+### Phase 7 – Data Persistence (partly done)
+- Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks.
+- Remaining: make sure repair records are saved too, review how missing or corrupted data is handled for every record type, and test persistence thoroughly.
+
+### Phase 8 – Testing and Refinement (planned)
+- Test all features, form validation, status calculations and responsive layouts.
 - Fix errors and unexpected behavior.
-- Validate user input.
-- Improve usability and responsive design.
+- Improve usability.
 
-### Phase 6 – Finalization
-- Review the completed application.
-- Prepare project documentation.
-- Upload the source code to GitHub.
-- Publish the application if possible.
+### Phase 9 – Finalization (planned)
+- Review the source code and complete the documentation with screenshots.
+- Keep the published GitHub Pages version up to date.
+- Prepare a portfolio description.
 
 ## 7. Completion Criteria
 
 The project will be considered complete when the following requirements are met:
 
 - [x] Users can add, edit and delete household appliances.
-- [ ] Users can create maintenance tasks and assign due dates.
-- [ ] Users can mark maintenance tasks as completed.
+- [x] Users can create maintenance tasks and assign due dates.
+- [x] Users can mark maintenance tasks as completed.
 - [ ] Users can record appliance repairs and associated costs.
 - [ ] The dashboard displays relevant appliance and maintenance information.
 - [ ] Application data is saved and remains available after refreshing the browser.
@@ -144,6 +153,7 @@ If development continues beyond the initial version, the following features coul
 - User registration and authentication.
 - Cloud-based data storage and synchronization.
 - Data export and import for backups.
+- Recurring maintenance tasks (for example every three months).
 - Warranty expiration reminders.
 - Uploading appliance manuals, receipts and invoices.
 - Multiple household management.

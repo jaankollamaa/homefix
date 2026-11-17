@@ -6,7 +6,17 @@ import {
   deleteAppliance,
 } from '../store.js';
 import { validateAppliance } from '../validation.js';
-import { el, formatDate, getTodayString } from '../utils.js';
+import { el, formatDate } from '../utils.js';
+import {
+  createField,
+  createTextInput,
+  createDateInput,
+  readDateInput,
+  createMessage,
+  clearErrors,
+  showErrors,
+} from '../form-helpers.js';
+import { openConfirmDialog } from '../dialog.js';
 
 // ---------- View state ----------
 let pageContainer = null;
@@ -34,7 +44,7 @@ export function render(container) {
 // Rebuilds the whole page from the current data and state.
 function draw() {
   const parts = [buildHeader()];
-  if (message) parts.push(buildMessage());
+  if (message) parts.push(createMessage(message));
   if (formOpen) parts.push(buildForm());
   parts.push(buildList());
   pageContainer.replaceChildren(...parts);
@@ -60,7 +70,7 @@ function closeForm() {
   focusElement('#add-appliance-button');
 }
 
-// ---------- Header and messages ----------
+// ---------- Header ----------
 
 function buildHeader() {
   const header = el('header', 'page-header page-header-row');
@@ -80,41 +90,7 @@ function buildHeader() {
   return header;
 }
 
-function buildMessage() {
-  const box = el('div', `message message-${message.type}`, message.text);
-  box.setAttribute('role', message.type === 'error' ? 'alert' : 'status');
-  return box;
-}
-
 // ---------- Form ----------
-
-// A label, an input and a hidden error line, grouped together.
-// "extra" is an optional second control placed under the input.
-function createField(id, labelText, input, extra) {
-  input.id = id;
-
-  const wrapper = el('div', 'field');
-  const label = el('label', '', labelText);
-  label.htmlFor = id;
-
-  const error = el('p', 'field-error');
-  error.id = `${id}-error`;
-  error.hidden = true;
-  input.setAttribute('aria-describedby', error.id);
-
-  wrapper.append(label, input);
-  if (extra) wrapper.append(extra);
-  wrapper.append(error);
-  return wrapper;
-}
-
-function createTextInput(value, maxLength) {
-  const input = el('input');
-  input.type = 'text';
-  input.value = value ?? '';
-  input.maxLength = maxLength;
-  return input;
-}
 
 function buildCategorySelect() {
   const select = el('select');
@@ -128,33 +104,6 @@ function buildCategorySelect() {
 function readCategory(select, customInput) {
   if (select.value !== OTHER_CATEGORY_VALUE) return select.value;
   return customInput.value.trim() || 'Other';
-}
-
-function clearErrors(form) {
-  form.querySelectorAll('.field-error').forEach((error) => {
-    error.hidden = true;
-    error.textContent = '';
-  });
-  form.querySelectorAll('[aria-invalid]').forEach((input) => {
-    input.removeAttribute('aria-invalid');
-  });
-}
-
-function showErrors(form, errors) {
-  let firstInvalid = null;
-
-  for (const [field, text] of Object.entries(errors)) {
-    const input = form.querySelector(`#${FIELD_IDS[field]}`);
-    const error = form.querySelector(`#${FIELD_IDS[field]}-error`);
-
-    error.textContent = text;
-    error.hidden = false;
-    input.setAttribute('aria-invalid', 'true');
-
-    if (!firstInvalid) firstInvalid = input;
-  }
-
-  if (firstInvalid) firstInvalid.focus();
 }
 
 function buildForm() {
@@ -172,11 +121,7 @@ function buildForm() {
   const nameInput = createTextInput(existing?.name, 60);
   const brandInput = createTextInput(existing?.brand, 60);
   const modelInput = createTextInput(existing?.model, 60);
-
-  const dateInput = el('input');
-  dateInput.type = 'date';
-  dateInput.value = existing?.purchaseDate ?? '';
-  dateInput.max = getTodayString();
+  const dateInput = createDateInput(existing?.purchaseDate);
 
   // Category: dropdown plus a text box that appears for "Other"
   const categorySelect = buildCategorySelect();
@@ -209,7 +154,7 @@ function buildForm() {
     createField('appliance-category', 'Category', categorySelect, customInput),
     createField('appliance-brand', 'Brand', brandInput),
     createField('appliance-model', 'Model', modelInput),
-    createField('appliance-purchase-date', 'Purchase date', dateInput)
+    createField('appliance-purchase-date', 'Purchase date (dd-mm-yyyy)', dateInput)
   );
 
   const hint = el('p', 'form-hint', '* required. Everything else is optional.');
@@ -242,11 +187,11 @@ function buildForm() {
       category: readCategory(categorySelect, customInput),
       brand: brandInput.value,
       model: modelInput.value,
-      purchaseDate: dateInput.value,
+      purchaseDate: readDateInput(dateInput),
     });
 
     if (!result.isValid) {
-      showErrors(form, result.errors);
+      showErrors(form, result.errors, FIELD_IDS);
       return;
     }
 
@@ -345,50 +290,26 @@ function buildCard(appliance) {
 // ---------- Delete confirmation ----------
 
 function openDeleteDialog(appliance) {
-  const dialog = el('dialog', 'confirm-dialog');
-  dialog.setAttribute('aria-labelledby', 'delete-title');
-
-  const title = el('h2', '', 'Have you got rid of this appliance?');
-  title.id = 'delete-title';
-
-  const name = el('p', 'confirm-name', appliance.name);
-  const text = el(
-    'p',
-    '',
-    'Only delete it once it is gone. This also permanently removes all of its maintenance tasks and repair history, and it can’t be undone.'
-  );
-
-  // "No, keep it" comes first, so it is the button focused by default.
-  const keepButton = el('button', 'btn btn-secondary', 'No, keep it');
-  keepButton.type = 'button';
-  keepButton.addEventListener('click', () => dialog.close());
-
-  const deleteButton = el('button', 'btn btn-danger', 'Yes, delete it');
-  deleteButton.type = 'button';
-  deleteButton.addEventListener('click', () => {
-    dialog.close();
-
-    try {
-      deleteAppliance(appliance.id);
-      message = { type: 'success', text: `Deleted “${appliance.name}”.` };
-      if (editingId === appliance.id) {
-        editingId = null;
-        formOpen = false;
+  openConfirmDialog({
+    container: pageContainer,
+    title: 'Have you got rid of this appliance?',
+    itemName: appliance.name,
+    text: 'Only delete it once it is gone. This also permanently removes all of its maintenance tasks and repair history, and it can’t be undone.',
+    cancelLabel: 'No, keep it',
+    confirmLabel: 'Yes, delete it',
+    onConfirm: () => {
+      try {
+        deleteAppliance(appliance.id);
+        message = { type: 'success', text: `Deleted “${appliance.name}”.` };
+        if (editingId === appliance.id) {
+          editingId = null;
+          formOpen = false;
+        }
+      } catch (error) {
+        message = { type: 'error', text: error.message };
       }
-    } catch (error) {
-      message = { type: 'error', text: error.message };
-    }
-
-    draw();
-    focusElement('#add-appliance-button');
+      draw();
+      focusElement('#add-appliance-button');
+    },
   });
-
-  const actions = el('div', 'form-actions');
-  actions.append(keepButton, deleteButton);
-
-  dialog.append(title, name, text, actions);
-  dialog.addEventListener('close', () => dialog.remove());
-
-  pageContainer.append(dialog);
-  dialog.showModal();
 }

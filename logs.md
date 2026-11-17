@@ -92,3 +92,30 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** I went through the manual test checklists for the diary page and the redesign (navigation, light and dark mode, error handling, mobile layout) and everything worked. No automated tests yet.
 **What I learned:** How `fetch` and `async`/`await` work, why a request can finish after I have left the page, why browsers block `fetch` on `file://` addresses, how CSS `box-shadow` can create 3D bevels, why grid rows need `minmax(0, 1fr)` for inner scrolling, and why the order of CSS rules matters.
 **Next:** Return to Phase 4, maintenance tracking.
+
+## 2026-11-17 – Maintenance tracking
+**Phase:** 4 – Maintenance Tracking
+**What I did:**
+- Built the Maintenance page: add, edit and delete tasks for an appliance, with a title, an optional description and a due date.
+- Tasks are shown in Overdue, Upcoming and Completed windows, sorted by date, with status badges and text like "3 days overdue".
+- Added "Mark as done" (completes with today's date), "Reopen", and a "Completed on" field when editing a completed task.
+- Showed a friendly prompt with a link when there are no appliances yet.
+- Moved shared form pieces and the confirmation dialog into two new files, and updated the appliance page to use them.
+- Changed all displayed dates to dd-mm-yyyy and replaced the browser date pickers with text boxes that use the same format.
+- Aligned the README implementation plan with the nine-phase roadmap, and ticked the completion criteria that are met.
+**Files changed:** js/status.js, js/store.js, js/validation.js, js/utils.js, js/form-helpers.js (new), js/dialog.js (new), js/views/maintenance.js, js/views/appliances.js, css/styles.css, README.md
+**Decisions and why:**
+- A task only stores its due date and completion date. Its status is calculated each time from today's date, so it can never become outdated.
+- The status logic is a pure function that receives today's date as a parameter, which makes it easy to test later.
+- Time zones: "today" is taken in my local time zone, and days are counted with `Date.UTC` on the date parts, so daylight saving can't change the result.
+- The store checks that a task's appliance exists, so the rule does not depend on the form.
+- Shared helpers were extracted before the third form (repairs) to avoid copying the same code three times.
+- Dates are stored as YYYY-MM-DD and only converted for display, so sorting and the overdue check keep working.
+- Browsers draw date pickers in their own language format, which code cannot change. The text boxes accept dd-mm-yyyy (also with dots or slashes, or eight digits) and convert it to the stored format before validation. The trade-off is that there is no calendar pop-up.
+- The README had six broad stages while I was building in nine phases, so I rewrote its plan to match the roadmap.
+**Problems and fixes:**
+- The browser's date picker showed mm/dd/yyyy even though the rest of the app showed dd-mm-yyyy. I replaced the pickers with text boxes.
+- The README stages did not match the phases I was following, so I rewrote the implementation plan.
+**Tested:** I went through the manual checklist for the maintenance page (grouping, overdue wording, completing and reopening, editing, deleting, deleting an appliance with tasks, persistence, dark mode and mobile) and everything worked. The new date text boxes were not tested yet when this was written. No automated tests yet.
+**What I learned:** Pure functions, why subtracting local dates is unreliable, the difference between how data is stored and how it is displayed, why browser date pickers follow the browser's language, sorting and grouping arrays, `Map` as a lookup table, and when duplicated code should be extracted.
+**Next:** Phase 5 – Repair History.

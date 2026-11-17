@@ -20,15 +20,13 @@ export function getTodayString() {
   return `${year}-${month}-${day}`;
 }
 
-// Turns "2024-05-03" into a readable date like "3 May 2024" (format depends on the browser's language).
-// We build the date from its parts so it is never shifted by a time zone.
+// Turns the stored format "2026-12-01" into the displayed format "01-12-2026".
+// Dates are always STORED as YYYY-MM-DD (it sorts and compares correctly as
+// text); this function only changes how they are SHOWN. It just rearranges
+// the parts, so time zones can never shift the date.
 export function formatDate(dateString) {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const [year, month, day] = dateString.split('-');
+  return `${day}-${month}-${year}`;
 }
 
 // Creates an element, optionally with a CSS class and text.
