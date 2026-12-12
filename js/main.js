@@ -17,7 +17,6 @@ const routes = {
 const DEFAULT_ROUTE = 'dashboard';
 
 const content = document.getElementById('content');
-const titlebarText = document.getElementById('titlebar-text');
 const navLinks = document.querySelectorAll('.nav-link');
 
 // Reads "#appliances" from the URL and returns "appliances".
@@ -40,10 +39,8 @@ function highlightActiveLink(activeName) {
 function showCurrentRoute() {
   const name = getRouteName();
   const route = routes[name];
-  const pageTitle = `${route.title} – HomeFix`;
 
-  document.title = pageTitle;
-  titlebarText.textContent = pageTitle; // the decorative window title bar
+  document.title = `${route.title} – HomeFix`;
   highlightActiveLink(name);
 
   content.replaceChildren(); // clear the previous page

@@ -2,8 +2,8 @@
 
 Activity log for the HomeFix project (Household Maintenance and Repair Tracker). Newest entries are at the bottom.
 
-## 2026-11-09 – Project setup and README
-**Phase:** 1 – Project setup and planning
+## 2026-11-13 – Project setup and README
+**Phase:** 1 – Project Setup and Planning
 **What I did:**
 - Checked that the GitHub repository `jaankollamaa/homefix` exists and contains the README project plan.
 - Reviewed the README against the assignment and fixed it: full project name everywhere, removed the "warranties" mention (it is a future feature), added a note about LocalStorage limitations and changed the status to "In development".
@@ -19,8 +19,8 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **What I learned:** What `.gitignore` does, the difference between `git commit` and `git push`, and the risks of LocalStorage.
 **Next:** Build the layout and navigation (Phase 2).
 
-## 2026-11-09 – Layout, navigation and dark mode
-**Phase:** 2 – User interface
+## 2026-11-13 – Layout, navigation and dark mode
+**Phase:** 2 – User Interface
 **What I did:**
 - Built the app layout: a sidebar on desktop that becomes a bottom bar on mobile.
 - Added navigation between Dashboard, My Appliances, Maintenance and Repair History using the URL hash (for example `#appliances`), with placeholder pages.
@@ -37,7 +37,7 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Next:** Appliance management (Phase 3).
 
 ## 2026-11-13 – Appliance management
-**Phase:** 3 – Appliance management
+**Phase:** 3 – Appliance Management
 **What I did:**
 - Built the appliance form: add, edit and delete, with validation. Only the name is required, because details like the manufacturer are often unknown.
 - Added a category dropdown with common household items plus an "Other" option where I can type my own (for example a vinyl player).
@@ -68,7 +68,20 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Problems and fixes:** None.
 **Tested:** Not applicable.
 **What I learned:** How to keep a development diary that can later become blog posts.
-**Next:** Start working on Phase 4 and submit the repository link in Kriit.
+**Next:** Start Phase 4 and submit the repository link in Kriit.
+
+## 2026-11-13 – Project review and summary
+**Phase:** Documentation
+**What I did:**
+- Wrote a full summary of Phases 1 to 3 covering Git and GitHub, the project architecture, the navigation and dark mode, appliance management and the limits of LocalStorage.
+- Listed what has been tested manually and what has not.
+- Wrote self-check questions to revise the concepts.
+**Files changed:** none (documentation only)
+**Decisions and why:** I want to understand the code, not just generate it, so I reviewed every concept used so far before starting the next phase.
+**Problems and fixes:** None.
+**Tested:** Not applicable.
+**What I learned:** How the layers fit together, why user input must never be inserted as HTML, and why derived values are calculated instead of stored.
+**Next:** Phase 4, maintenance tracking.
 
 ## 2026-11-16 – Dev Diary page and Windows 95/98 redesign
 **Phase:** Extra features
@@ -93,7 +106,21 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **What I learned:** How `fetch` and `async`/`await` work, why a request can finish after I have left the page, why browsers block `fetch` on `file://` addresses, how CSS `box-shadow` can create 3D bevels, why grid rows need `minmax(0, 1fr)` for inner scrolling, and why the order of CSS rules matters.
 **Next:** Return to Phase 4, maintenance tracking.
 
-## 2026-11-17 – Maintenance tracking
+## 2026-11-16 – Published links and first completion criterion
+**Phase:** Documentation
+**What I did:**
+- Added links to the live app and the Dev Diary page (GitHub Pages) at the top of the README.
+- Ticked the first completion criterion: users can add, edit and delete appliances.
+**Files changed:** README.md, logs.md
+**Decisions and why:**
+- The live links are at the top of the README so visitors see the working app first.
+- I only ticked the criterion that is fully met. The persistence criterion stays open until tasks and repairs are saved too.
+**Problems and fixes:** `git push` was rejected ("fetch first") because GitHub had a commit that I did not have locally. I fixed it by pulling and merging before pushing again.
+**Tested:** I opened the published site and checked that the new version is live.
+**What I learned:** Why a push gets rejected when local and remote history differ, why `git push --force` is dangerous, and that Markdown checkboxes use `[x]`.
+**Next:** Phase 4, maintenance tracking.
+
+## 2026-11-16 – Maintenance tracking
 **Phase:** 4 – Maintenance Tracking
 **What I did:**
 - Built the Maintenance page: add, edit and delete tasks for an appliance, with a title, an optional description and a due date.
@@ -118,4 +145,24 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 - The README stages did not match the phases I was following, so I rewrote the implementation plan.
 **Tested:** I went through the manual checklist for the maintenance page (grouping, overdue wording, completing and reopening, editing, deleting, deleting an appliance with tasks, persistence, dark mode and mobile) and everything worked. The new date text boxes were not tested yet when this was written. No automated tests yet.
 **What I learned:** Pure functions, why subtracting local dates is unreliable, the difference between how data is stored and how it is displayed, why browser date pickers follow the browser's language, sorting and grouping arrays, `Map` as a lookup table, and when duplicated code should be extracted.
+**Next:** Phase 5 – Repair History.
+
+## 2026-12-12 – New visual style and a debugging lesson
+**Phase:** Extra feature
+**What I did:**
+- Replaced the Windows 95/98 look because I did not like it. My first replacement, a "workshop" style with a paper background, ink outlines and orange accents, was not to my taste either.
+- Restyled the app to match my portfolio site: near-black navy background, purple-to-blue gradient accents, a sticky top navigation bar with a gradient logo mark, rounded cards, pill-shaped buttons and tags.
+- Kept a light theme and a dark theme, and gave mobile a bottom tab bar with icons.
+- Built a temporary debug page that shows which version of each file the server sends and whether every JavaScript module loads.
+**Files changed:** index.html, js/main.js, css/styles.css, README.md
+**Decisions and why:**
+- The look is controlled almost entirely by CSS. The page scripts did not change, which again shows why structure and styling are kept separate.
+- For the second redesign only the stylesheet changed. CSS alone turned the sidebar into a top bar, so the HTML and JavaScript stayed the same and the files could not get out of sync again.
+- Colors, gradients and shadows are CSS variables, so both themes share the same rules.
+- Status badges use tinted backgrounds with readable text colors in both themes.
+- Labels on the mobile tab bar are hidden visually but stay readable by screen readers.
+**Problems and fixes:**
+- After the first redesign the page was blank and the menu did not work. The cause was that copy and paste did not work in VS Code, so the old files stayed in place and the new files no longer matched each other. The debug page showed that all three key files were still the old versions while every JavaScript module loaded fine. Copying the files in manually fixed it.
+**Tested:** The workshop style worked once the files were really replaced. The portfolio-style version is not tested yet.
+**What I learned:** Files that depend on each other must be updated together, how to check what the server is really sending, to verify that a paste really changed a file, and how much of an app's look can be changed with CSS variables alone.
 **Next:** Phase 5 – Repair History.
