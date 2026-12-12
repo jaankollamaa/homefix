@@ -343,7 +343,7 @@ h1, h2, h3, p {
   color: var(--muted);
 }
 
-/* ---------- Dashboard ---------- */
+/* ---------- Dashboard and summaries ---------- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -697,6 +697,38 @@ h1, h2, h3, p {
   border-color: var(--done-border);
   background: var(--done-bg);
   color: var(--done-text);
+}
+
+/* ---------- Repair history ---------- */
+.repair-list {
+  display: grid;
+  gap: 20px;
+}
+
+.repair-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.repair-cost {
+  padding: 2px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Keeps the line breaks typed into the notes box. */
+.repair-notes {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 /* ---------- Dev Diary ---------- */

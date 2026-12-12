@@ -96,7 +96,7 @@ The development is divided into nine stages. Stages marked "done" are finished.
 ### Phase 2 – User Interface (done)
 - Create the main application layout with navigation between sections.
 - Make the interface responsive for desktop and mobile screens.
-- Add a Windows 95/98 inspired visual design with a light and a dark theme.
+- Add a custom visual style inspired by my portfolio site (dark navy with purple-to-blue accents) with a light and a dark theme.
 - Add a Dev Diary page that displays the project's development log.
 
 ### Phase 3 – Appliance Management (done)
@@ -109,7 +109,7 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Set due dates and calculate upcoming and overdue status automatically.
 - Mark tasks as completed and keep a history of completed tasks.
 
-### Phase 5 – Repair History (planned)
+### Phase 5 – Repair History (done)
 - Record appliance problems, troubleshooting steps, repair dates and costs.
 - Associate repairs with appliances and display the repair history.
 
@@ -118,8 +118,8 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Display upcoming tasks, overdue tasks and recent activity.
 
 ### Phase 7 – Data Persistence (partly done)
-- Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks.
-- Remaining: make sure repair records are saved too, review how missing or corrupted data is handled for every record type, and test persistence thoroughly.
+- Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks and repairs.
+- Remaining: review how missing or corrupted data is handled for every record type, and test persistence thoroughly.
 
 ### Phase 8 – Testing and Refinement (planned)
 - Test all features, form validation, status calculations and responsive layouts.
@@ -138,7 +138,7 @@ The project will be considered complete when the following requirements are met:
 - [x] Users can add, edit and delete household appliances.
 - [x] Users can create maintenance tasks and assign due dates.
 - [x] Users can mark maintenance tasks as completed.
-- [ ] Users can record appliance repairs and associated costs.
+- [x] Users can record appliance repairs and associated costs.
 - [ ] The dashboard displays relevant appliance and maintenance information.
 - [ ] Application data is saved and remains available after refreshing the browser.
 - [ ] The application has a functional and user-friendly interface.

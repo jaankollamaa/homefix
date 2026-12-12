@@ -10,8 +10,7 @@ export function generateId() {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-// Today's date in the user's own time zone, as "YYYY-MM-DD"
-// (the same format <input type="date"> uses).
+// Today's date in the user's own time zone, as "YYYY-MM-DD".
 export function getTodayString() {
   const now = new Date();
   const year = now.getFullYear();
@@ -27,6 +26,30 @@ export function getTodayString() {
 export function formatDate(dateString) {
   const [year, month, day] = dateString.split('-');
   return `${day}-${month}-${year}`;
+}
+
+// ---------- Money ----------
+// Money is stored as whole cents (an integer), never as a decimal number,
+// because decimals like 0.1 + 0.2 are not exact in a computer.
+
+// Formats cents for display in the visitor's own language,
+// for example 1250 -> "€12.50" (English) or "12,50 €" (Estonian).
+// To force one format, replace "undefined" with a locale such as "et-EE".
+const moneyFormatter = new Intl.NumberFormat(undefined, {
+  style: 'currency',
+  currency: 'EUR',
+});
+
+export function formatMoney(cents) {
+  return moneyFormatter.format(cents / 100); // divide only for display
+}
+
+// Turns cents into text for an input box, for example 1250 -> "12.50".
+// Uses whole-number math only, so there are no rounding surprises.
+export function centsToInputText(cents) {
+  const euros = Math.floor(cents / 100);
+  const rest = String(cents % 100).padStart(2, '0');
+  return `${euros}.${rest}`;
 }
 
 // Creates an element, optionally with a CSS class and text.

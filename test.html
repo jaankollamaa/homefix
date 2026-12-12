@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeFix tests</title>
+  <style>
+    body { margin: 24px; font-family: system-ui, sans-serif; line-height: 1.6; }
+    h2 { margin-top: 28px; }
+    #summary { display: inline-block; padding: 8px 16px; border-radius: 8px; background: #eee; font-weight: 700; }
+    #summary.all-pass { background: #dcfce7; color: #166534; }
+    #summary.has-fail { background: #fee2e2; color: #991b1b; }
+    .pass { color: #0a7a2f; }
+    .fail { color: #b42318; font-weight: 700; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>HomeFix tests</h1>
+  <p id="summary">Running…</p>
+  <div id="output"></div>
+
+  <script type="module">
+    const output = document.getElementById('output');
+    const summary = document.getElementById('summary');
+
+    let passed = 0;
+    let failed = 0;
+    let currentList = null;
+
+    function group(title) {
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      currentList = document.createElement('ul');
+      output.append(heading, currentList);
+    }
+
+    // Runs one test. If the function throws an error, the test failed.
+    function test(name, fn) {
+      const item = document.createElement('li');
+      try {
+        fn();
+        passed++;
+        item.className = 'pass';
+        item.textContent = `PASS  ${name}`;
+      } catch (error) {
+        failed++;
+        item.className = 'fail';
+        item.textContent = `FAIL  ${name}: ${error.message}`;
+      }
+      currentList.append(item);
+    }
+
+    function expectEqual(actual, expected) {
+      const a = JSON.stringify(actual);
+      const e = JSON.stringify(expected);
+      if (a !== e) throw new Error(`expected ${e} but got ${a}`);
+    }
+
+    function expectTrue(value, message) {
+      if (!value) throw new Error(message || 'expected true');
+    }
+
+    // Load the code under test. If a file fails to load, show why.
+    let validation, utils, status;
+    try {
+      validation = await import('./js/validation.js');
+      utils = await import('./js/utils.js');
+      status = await import('./js/status.js');
+    } catch (error) {
+      summary.textContent = `Could not load the code: ${error.message}`;
+      summary.className = 'has-fail';
+      throw error;
+    }
+
+    const { parseCost, validateRepair } = validation;
+    const { formatMoney, centsToInputText } = utils;
+    const { getTaskStatus, daysBetween, STATUS } = status;
+
+    // ---------------------------------------------------------
+    group('parseCost: turning typed text into cents');
+
+    test('empty text means "no cost recorded"', () => {
+      expectEqual(parseCost(''), { valid: true, cents: null });
+      expectEqual(parseCost('   '), { valid: true, cents: null });
+    });
+    test('"12.50" is 1250 cents', () => expectEqual(parseCost('12.50'), { valid: true, cents: 1250 }));
+    test('a comma works too: "12,50"', () => expectEqual(parseCost('12,50').cents, 1250));
+    test('whole euros: "12" is 1200 cents', () => expectEqual(parseCost('12').cents, 1200));
+    test('"0" is zero cents, not null', () => expectEqual(parseCost('0'), { valid: true, cents: 0 }));
+    test('one decimal digit is padded: "0.5" is 50 cents', () => expectEqual(parseCost('0.5').cents, 50));
+    test('"0.05" is 5 cents', () => expectEqual(parseCost('0.05').cents, 5));
+    test('a euro sign and spaces are ignored: "€ 12,50"', () => expectEqual(parseCost('€ 12,50').cents, 1250));
+    test('three decimals are rejected: "12.505"', () => expectEqual(parseCost('12.505'), { valid: false }));
+    test('negative amounts are rejected: "-5"', () => expectEqual(parseCost('-5'), { valid: false }));
+    test('letters are rejected: "abc"', () => expectEqual(parseCost('abc'), { valid: false }));
+    test('thousands separators are not supported: "1,000.50"', () => expectEqual(parseCost('1,000.50'), { valid: false }));
+    test('a trailing separator is rejected: "12."', () => expectEqual(parseCost('12.'), { valid: false }));
+    test('floats are inexact, but cents add up exactly', () => {
+      expectTrue(0.1 + 0.2 !== 0.3, 'expected the classic floating point surprise');
+      expectEqual(parseCost('0.10').cents + parseCost('0.20').cents, parseCost('0.30').cents);
+    });
+
+    // ---------------------------------------------------------
+    group('Money formatting');
+
+    test('formatMoney shows euros and cents', () => expectTrue(/12[.,]50/.test(formatMoney(1250)), `got "${formatMoney(1250)}"`));
+    test('centsToInputText: 1250 -> "12.50"', () => expectEqual(centsToInputText(1250), '12.50'));
+    test('centsToInputText: 5 -> "0.05"', () => expectEqual(centsToInputText(5), '0.05'));
+    test('centsToInputText: 0 -> "0.00"', () => expectEqual(centsToInputText(0), '0.00'));
+    test('centsToInputText: 100 -> "1.00"', () => expectEqual(centsToInputText(100), '1.00'));
+
+    // ---------------------------------------------------------
+    group('validateRepair');
+
+    const ids = ['a1'];
+    const goodInput = {
+      applianceId: 'a1',
+      problem: 'Leaking door seal',
+      troubleshooting: 'Replaced the seal',
+      repairDate: '2026-01-10',
+      cost: '45,90',
+    };
+
+    test('a complete, valid repair passes and the cost becomes cents', () => {
+      const result = validateRepair(goodInput, ids);
+      expectTrue(result.isValid, JSON.stringify(result.errors));
+      expectEqual(result.values.cost, 4590);
+    });
+    test('text is trimmed', () => {
+      const result = validateRepair({ ...goodInput, problem: '  Leak  ' }, ids);
+      expectEqual(result.values.problem, 'Leak');
+    });
+    test('an empty cost is valid and stored as null', () => {
+      const result = validateRepair({ ...goodInput, cost: '' }, ids);
+      expectTrue(result.isValid);
+      expectEqual(result.values.cost, null);
+    });
+    test('a cost of 0 is valid and stored as 0 (not null)', () => {
+      const result = validateRepair({ ...goodInput, cost: '0' }, ids);
+      expectTrue(result.isValid);
+      expectEqual(result.values.cost, 0);
+    });
+    test('troubleshooting notes are optional', () => {
+      expectTrue(validateRepair({ ...goodInput, troubleshooting: '' }, ids).isValid);
+    });
+    test('missing appliance is an error', () => {
+      expectTrue('applianceId' in validateRepair({ ...goodInput, applianceId: '' }, ids).errors);
+    });
+    test('an appliance that does not exist is an error', () => {
+      expectTrue('applianceId' in validateRepair({ ...goodInput, applianceId: 'zzz' }, ids).errors);
+    });
+    test('empty problem is an error', () => {
+      expectTrue('problem' in validateRepair({ ...goodInput, problem: '   ' }, ids).errors);
+    });
+    test('a problem over 100 characters is an error', () => {
+      expectTrue('problem' in validateRepair({ ...goodInput, problem: 'x'.repeat(101) }, ids).errors);
+    });
+    test('a missing repair date is an error', () => {
+      expectTrue('repairDate' in validateRepair({ ...goodInput, repairDate: '' }, ids).errors);
+    });
+    test('an impossible date (30 February) is an error', () => {
+      expectTrue('repairDate' in validateRepair({ ...goodInput, repairDate: '2026-02-30' }, ids).errors);
+    });
+    test('a repair date in the future is an error', () => {
+      expectTrue('repairDate' in validateRepair({ ...goodInput, repairDate: '2999-01-01' }, ids).errors);
+    });
+    test('an invalid cost is an error', () => {
+      expectTrue('cost' in validateRepair({ ...goodInput, cost: 'abc' }, ids).errors);
+    });
+    test('a cost over one million euros is an error', () => {
+      expectTrue('cost' in validateRepair({ ...goodInput, cost: '2000000' }, ids).errors);
+    });
+
+    // ---------------------------------------------------------
+    group('Task status (from Phase 4)');
+
+    // Passing "today" in as a parameter means these tests give the same
+    // answer no matter what day you run them on.
+    const today = '2026-06-15';
+
+    test('not completed and due yesterday is overdue', () => {
+      expectEqual(getTaskStatus({ dueDate: '2026-06-14', completedAt: null }, today), STATUS.OVERDUE);
+    });
+    test('due today is still upcoming', () => {
+      expectEqual(getTaskStatus({ dueDate: '2026-06-15', completedAt: null }, today), STATUS.UPCOMING);
+    });
+    test('due tomorrow is upcoming', () => {
+      expectEqual(getTaskStatus({ dueDate: '2026-06-16', completedAt: null }, today), STATUS.UPCOMING);
+    });
+    test('a completed task stays completed even if it was due in the past', () => {
+      expectEqual(getTaskStatus({ dueDate: '2026-01-01', completedAt: '2026-06-01' }, today), STATUS.COMPLETED);
+    });
+    test('daysBetween counts whole days', () => {
+      expectEqual(daysBetween('2026-06-15', '2026-06-18'), 3);
+      expectEqual(daysBetween('2026-06-18', '2026-06-15'), -3);
+    });
+    test('daysBetween is not fooled by the clocks going forward (March)', () => {
+      expectEqual(daysBetween('2026-03-28', '2026-03-30'), 2);
+    });
+    test('daysBetween is not fooled by the clocks going back (October)', () => {
+      expectEqual(daysBetween('2026-10-24', '2026-10-26'), 2);
+    });
+
+    // ---------------------------------------------------------
+    summary.textContent = `${passed} passed, ${failed} failed`;
+    summary.className = failed === 0 ? 'all-pass' : 'has-fail';
+  </script>
+</body>
+</html>

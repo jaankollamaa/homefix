@@ -53,16 +53,16 @@ export function deleteAppliance(id) {
   });
 }
 
-// ---------- Maintenance tasks ----------
-
-// A task must always belong to an appliance that exists. The form only offers
-// existing appliances, but the data layer checks too, so the rule never
-// depends on the screen (for example if another tab deleted the appliance).
+// A task or repair must always belong to an appliance that exists. The forms
+// only offer existing appliances, but the data layer checks too, so the rule
+// never depends on the screen (for example if another tab deleted the appliance).
 function requireExistingAppliance(applianceId) {
   if (!data.appliances.some((appliance) => appliance.id === applianceId)) {
     throw new Error('That appliance no longer exists. Please choose another one.');
   }
 }
+
+// ---------- Maintenance tasks ----------
 
 // Returns the saved tasks. Treat the result as read-only.
 export function getTasks() {
@@ -101,4 +101,37 @@ export function setTaskCompleted(id, completedAt) {
 
 export function deleteTask(id) {
   commit({ ...data, tasks: data.tasks.filter((task) => task.id !== id) });
+}
+
+// ---------- Repairs ----------
+
+// Returns the saved repairs. Treat the result as read-only.
+export function getRepairs() {
+  return data.repairs;
+}
+
+// "fields" must already be validated (see validateRepair).
+export function addRepair(fields) {
+  requireExistingAppliance(fields.applianceId);
+  const repair = {
+    id: generateId(),
+    ...fields,
+    createdAt: new Date().toISOString(),
+  };
+  commit({ ...data, repairs: [...data.repairs, repair] });
+  return repair;
+}
+
+export function updateRepair(id, fields) {
+  if (fields.applianceId !== undefined) {
+    requireExistingAppliance(fields.applianceId);
+  }
+  const repairs = data.repairs.map((repair) =>
+    repair.id === id ? { ...repair, ...fields } : repair
+  );
+  commit({ ...data, repairs });
+}
+
+export function deleteRepair(id) {
+  commit({ ...data, repairs: data.repairs.filter((repair) => repair.id !== id) });
 }

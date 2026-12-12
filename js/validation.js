@@ -20,6 +20,28 @@ function isRealDate(text) {
   );
 }
 
+// ---------- Money ----------
+
+const MAX_COST_CENTS = 100000000; // 1,000,000.00 euros
+
+// Turns text like "12.50", "12,50" or "€ 12" into whole cents.
+// Returns:
+//   { valid: true, cents: 1250 }   for a money amount
+//   { valid: true, cents: null }   for empty text (no cost recorded)
+//   { valid: false }               for anything else
+export function parseCost(text) {
+  const cleaned = text.replace(/[€\s]/g, ''); // drop euro signs and spaces
+  if (cleaned === '') return { valid: true, cents: null };
+
+  // digits, then optionally a dot or comma and one or two more digits
+  const match = cleaned.match(/^(\d+)(?:[.,](\d{1,2}))?$/);
+  if (!match) return { valid: false };
+
+  const euros = Number(match[1]);
+  const cents = Number((match[2] ?? '').padEnd(2, '0')); // "5" -> "50"
+  return { valid: true, cents: euros * 100 + cents };
+}
+
 // ---------- Appliances (only the name is required) ----------
 
 const APPLIANCE_MAX_LENGTH = { name: 60, category: 40, brand: 60, model: 60 };
@@ -118,6 +140,61 @@ export function validateTask(input, applianceIds) {
     } else if (values.completedAt < EARLIEST_DATE) {
       errors.completedAt = 'That date looks too far in the past.';
     }
+  }
+
+  return { isValid: Object.keys(errors).length === 0, errors, values };
+}
+
+// ---------- Repairs ----------
+
+const REPAIR_MAX_LENGTH = { problem: 100, troubleshooting: 1000 };
+
+// applianceIds: the ids of the appliances that currently exist.
+// input.cost is the raw text from the cost box; values.cost is whole cents or null.
+// Returns { isValid, errors, values }.
+export function validateRepair(input, applianceIds) {
+  const values = {
+    applianceId: input.applianceId,
+    problem: input.problem.trim(),
+    troubleshooting: input.troubleshooting.trim(),
+    repairDate: input.repairDate.trim(),
+    cost: null,
+  };
+
+  const errors = {};
+
+  if (!applianceIds.includes(values.applianceId)) {
+    errors.applianceId = 'Please choose an appliance.';
+  }
+
+  if (values.problem === '') {
+    errors.problem = 'Please describe the problem in a few words.';
+  } else if (values.problem.length > REPAIR_MAX_LENGTH.problem) {
+    errors.problem = `The problem must be ${REPAIR_MAX_LENGTH.problem} characters or fewer.`;
+  }
+
+  if (values.troubleshooting.length > REPAIR_MAX_LENGTH.troubleshooting) {
+    errors.troubleshooting = `The notes must be ${REPAIR_MAX_LENGTH.troubleshooting} characters or fewer.`;
+  }
+
+  if (values.repairDate === '') {
+    errors.repairDate = 'Please enter the repair date, like 17-11-2026.';
+  } else if (!isRealDate(values.repairDate)) {
+    errors.repairDate = 'Please enter a valid date, like 17-11-2026.';
+  } else if (values.repairDate > getTodayString()) {
+    errors.repairDate = 'The repair date cannot be in the future.';
+  } else if (values.repairDate < EARLIEST_DATE) {
+    errors.repairDate = 'That date looks too far in the past.';
+  }
+
+  // The cost is optional. Empty means "not recorded" (null); 0 means "free".
+  const cost = parseCost(input.cost);
+  if (!cost.valid) {
+    errors.cost = 'Please enter the cost as a number like 12.50 (no negative values).';
+  } else if (cost.cents !== null && cost.cents > MAX_COST_CENTS) {
+    errors.cost = 'That cost looks too high.';
+  } else {
+    values.cost = cost.cents;
   }
 
   return { isValid: Object.keys(errors).length === 0, errors, values };

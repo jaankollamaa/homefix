@@ -166,3 +166,24 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** The workshop style worked once the files were really replaced. The portfolio-style version is not tested yet.
 **What I learned:** Files that depend on each other must be updated together, how to check what the server is really sending, to verify that a paste really changed a file, and how much of an app's look can be changed with CSS variables alone.
 **Next:** Phase 5 – Repair History.
+
+## 2026-12-12 – Repair history
+**Phase:** 5 – Repair History
+**What I did:**
+- Built the Repair History page: add, edit and delete repairs for an appliance, with a short problem description, a repair date, an optional cost and optional notes about what was done.
+- Repairs are listed newest first, with the appliance name, the date and the cost, plus a summary of the number of repairs and the total cost.
+- Showed a friendly prompt with a link when there are no appliances yet, and a confirmation dialog before deleting a repair.
+- Wrote my first automated tests in a test page (`tests.html`): money parsing, repair validation and the task status logic from Phase 4.
+- Updated the README: Phase 5 is marked as done and the repair criterion is ticked.
+**Files changed:** js/utils.js, js/validation.js, js/store.js, js/views/repairs.js, css/styles.css, tests.html (new), README.md
+**Decisions and why:**
+- Costs are stored as whole cents (integers) because decimal numbers like 0.1 + 0.2 are not exact in a computer, so totals stay correct.
+- An empty cost (null) means "not recorded" and 0 means "free", so the code checks the type of the value instead of treating 0 as missing.
+- The cost box accepts both a dot and a comma as the decimal mark, because a comma is normal in Estonia.
+- Money is formatted with the browser's own formatter, so it matches the visitor's language.
+- The store checks that a repair's appliance exists, so the rule does not depend on the form.
+- The functions are pure and take today's date as a parameter, so the tests give the same result on any day.
+**Problems and fixes:** Not tested yet.
+**Tested:** Not tested yet.
+**What I learned:** Storing money as integers, parsing user-typed numbers with a regular expression, the difference between null and 0, how a sort comparator works, and how to write simple automated tests with a pass/fail runner.
+**Next:** Phase 6 – Dashboard.
