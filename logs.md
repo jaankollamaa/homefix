@@ -2,12 +2,13 @@
 
 Activity log for the HomeFix project (Household Maintenance and Repair Tracker). Newest entries are at the bottom.
 
-## 2026-11-13 – Project setup and README
+## 2026-11-09 – Project setup and README
 **Phase:** 1 – Project Setup and Planning
 **What I did:**
 - Checked that the GitHub repository `jaankollamaa/homefix` exists and contains the README project plan.
 - Reviewed the README against the assignment and fixed it: full project name everywhere, removed the "warranties" mention (it is a future feature), added a note about LocalStorage limitations and changed the status to "In development".
 - Created the project skeleton: `css/`, `js/`, `js/views/`, `docs/screenshots/`, empty source files and a `.gitignore`.
+- Updated the `.gitignore` after learning what it does.
 **Files changed:** README.md, .gitignore, index.html, css/styles.css, js/*.js, js/views/*.js
 **Decisions and why:**
 - Plain HTML, CSS and JavaScript with no framework, because it suits my beginner level and teaches the fundamentals.
@@ -19,7 +20,7 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **What I learned:** What `.gitignore` does, the difference between `git commit` and `git push`, and the risks of LocalStorage.
 **Next:** Build the layout and navigation (Phase 2).
 
-## 2026-11-13 – Layout, navigation and dark mode
+## 2026-11-09 – Layout, navigation and dark mode
 **Phase:** 2 – User Interface
 **What I did:**
 - Built the app layout: a sidebar on desktop that becomes a bottom bar on mobile.
@@ -101,9 +102,9 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 - System fonts only, to avoid an external dependency.
 - The content scrolls inside the window, so the sidebar and the dark mode switch always stay visible.
 - The Dev Diary styles were folded into the new stylesheet.
-**Problems and fixes:** No problems found during manual testing.
+**Problems and fixes:** `git push` was rejected ("fetch first") because GitHub had a commit that I did not have locally (the README edit from 14 November). I fixed it by pulling and merging before pushing again. No problems found during manual testing.
 **Tested:** I went through the manual test checklists for the diary page and the redesign (navigation, light and dark mode, error handling, mobile layout) and everything worked. No automated tests yet.
-**What I learned:** How `fetch` and `async`/`await` work, why a request can finish after I have left the page, why browsers block `fetch` on `file://` addresses, how CSS `box-shadow` can create 3D bevels, why grid rows need `minmax(0, 1fr)` for inner scrolling, and why the order of CSS rules matters.
+**What I learned:** How `fetch` and `async`/`await` work, why a request can finish after I have left the page, why browsers block `fetch` on `file://` addresses, how CSS `box-shadow` can create 3D bevels, why grid rows need `minmax(0, 1fr)` for inner scrolling, why the order of CSS rules matters, why a push gets rejected when local and remote history differ, and why `git push --force` is dangerous.
 **Next:** Return to Phase 4, maintenance tracking.
 
 ## 2026-11-16 – Published links and first completion criterion
@@ -115,12 +116,12 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Decisions and why:**
 - The live links are at the top of the README so visitors see the working app first.
 - I only ticked the criterion that is fully met. The persistence criterion stays open until tasks and repairs are saved too.
-**Problems and fixes:** `git push` was rejected ("fetch first") because GitHub had a commit that I did not have locally. I fixed it by pulling and merging before pushing again.
+**Problems and fixes:** None.
 **Tested:** I opened the published site and checked that the new version is live.
-**What I learned:** Why a push gets rejected when local and remote history differ, why `git push --force` is dangerous, and that Markdown checkboxes use `[x]`.
+**What I learned:** That Markdown checkboxes use `[x]`.
 **Next:** Phase 4, maintenance tracking.
 
-## 2026-11-16 – Maintenance tracking
+## 2026-11-17 – Maintenance tracking
 **Phase:** 4 – Maintenance Tracking
 **What I did:**
 - Built the Maintenance page: add, edit and delete tasks for an appliance, with a title, an optional description and a due date.
@@ -143,7 +144,7 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Problems and fixes:**
 - The browser's date picker showed mm/dd/yyyy even though the rest of the app showed dd-mm-yyyy. I replaced the pickers with text boxes.
 - The README stages did not match the phases I was following, so I rewrote the implementation plan.
-**Tested:** I went through the manual checklist for the maintenance page (grouping, overdue wording, completing and reopening, editing, deleting, deleting an appliance with tasks, persistence, dark mode and mobile) and everything worked. The new date text boxes were not tested yet when this was written. No automated tests yet.
+**Tested:** I went through the manual checklist for the maintenance page (grouping, overdue wording, completing and reopening, editing, deleting, deleting an appliance with tasks, persistence, dark mode and mobile) and everything worked. The new date text boxes were not tested yet when this was written; I tested them later in the live-site test list and they worked.
 **What I learned:** Pure functions, why subtracting local dates is unreliable, the difference between how data is stored and how it is displayed, why browser date pickers follow the browser's language, sorting and grouping arrays, `Map` as a lookup table, and when duplicated code should be extracted.
 **Next:** Phase 5 – Repair History.
 
@@ -163,7 +164,7 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 - Labels on the mobile tab bar are hidden visually but stay readable by screen readers.
 **Problems and fixes:**
 - After the first redesign the page was blank and the menu did not work. The cause was that copy and paste did not work in VS Code, so the old files stayed in place and the new files no longer matched each other. The debug page showed that all three key files were still the old versions while every JavaScript module loaded fine. Copying the files in manually fixed it.
-**Tested:** The workshop style worked once the files were really replaced. The portfolio-style version is not tested yet.
+**Tested:** The workshop style worked once the files were really replaced. I tested the portfolio style on every page in light and dark mode, with the keyboard and in the mobile layout as part of the live-site test list, and everything passed.
 **What I learned:** Files that depend on each other must be updated together, how to check what the server is really sending, to verify that a paste really changed a file, and how much of an app's look can be changed with CSS variables alone.
 **Next:** Phase 5 – Repair History.
 
@@ -183,7 +184,31 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 - Money is formatted with the browser's own formatter, so it matches the visitor's language.
 - The store checks that a repair's appliance exists, so the rule does not depend on the form.
 - The functions are pure and take today's date as a parameter, so the tests give the same result on any day.
-**Problems and fixes:** Not tested yet.
-**Tested:** Not tested yet.
+**Problems and fixes:** Testing on the live site found a few problems: the test page gave a 404, the debug page had been published by mistake, an Add button that wiped typed input, and a repair price that was hard to read. They are described and fixed in the next entry.
+**Tested:** I ran the full manual test list on the live GitHub Pages site (deployment, navigation, empty states, appliances, maintenance, repairs, deleting an appliance with its tasks and repairs, Dev Diary, persistence, light and dark mode, keyboard use and mobile) and everything passed except the problems listed above. The automated tests in `tests.html` passed when I ran them locally.
 **What I learned:** Storing money as integers, parsing user-typed numbers with a regular expression, the difference between null and 0, how a sort comparator works, and how to write simple automated tests with a pass/fail runner.
-**Next:** Phase 6 – Dashboard.
+**Next:** Fix the problems found in testing.
+
+## 2026-12-13 – Fixes after live-site testing
+**Phase:** 5 – Repair History (follow-up fixes)
+**What I did:**
+- Added an extra safety check for deleting an appliance: I must type "Delete" followed by the appliance name before the delete button works.
+- Hid the top "Add" button on the appliance, maintenance and repair pages while a form is open, so I can't click it by accident and lose what I typed. Open forms now have a purple outline and glow.
+- Changed the repair cost to white text on a solid purple box, because the old text was hard to read.
+- Added six tests for the delete confirmation check to `tests.html`, which now has 46 tests.
+- Stopped tracking `debug.html` in Git and added it to `.gitignore`.
+**Files changed:** js/utils.js, js/dialog.js, js/views/appliances.js, js/views/maintenance.js, js/views/repairs.js, css/styles.css, tests.html, .gitignore, logs.md
+**Decisions and why:**
+- Deleting an appliance also removes its tasks and repairs, so it gets the extra typed check. Tasks and repairs keep the simple confirmation.
+- The typed phrase ignores capital letters and spaces around it, because it is a safety check and not a typing test. The check is a small pure function, so it has automated tests.
+- The confirm button is really disabled (not just styled), so it can't be used by keyboard or screen reader before the phrase matches.
+- Hiding the Add button removes the mistake completely and is simpler than asking whether to discard what I typed. The Edit buttons on other cards still replace an open form, which I left as it is for now.
+- `.gitignore` only affects files Git is not tracking yet, so `debug.html` had to be untracked with `git rm --cached`.
+**Problems and fixes:**
+- `tests.html` gave a 404 on the live site and `debug.html` was public because it had been committed by mistake. Fix: make sure `tests.html` is in the repository and untrack `debug.html`. I still need to confirm this on the live site once GitHub Pages has updated.
+- Clicking the top "Add" button while a form was open wiped my input. Fixed by hiding the button while a form is open.
+- The repair price had too little contrast. Fixed with white text on a purple box.
+- I noticed the mouse cursor looked like a blank circle. The app only sets the normal hand cursor on buttons, so it is probably a system or browser setting. I still need to check this.
+**Tested:** I tested all of the changes locally with Live Server and they worked: `tests.html` passes, the Add button hides and returns on all three pages, the typed delete check works, and the repair price is readable in both themes. The live site has not been re-checked after this push yet.
+**What I learned:** `.gitignore` does not remove files that are already tracked, everything committed to a GitHub Pages repository is public, why it is better to prevent a mistake than to warn about it, how a disabled button works, and that safety checks are worth testing too.
+**Next:** Check the live site again once GitHub Pages has updated, then Phase 6 – Dashboard.
