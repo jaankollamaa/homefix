@@ -205,10 +205,11 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 - Hiding the Add button removes the mistake completely and is simpler than asking whether to discard what I typed. The Edit buttons on other cards still replace an open form, which I left as it is for now.
 - `.gitignore` only affects files Git is not tracking yet, so `debug.html` had to be untracked with `git rm --cached`.
 **Problems and fixes:**
-- `tests.html` gave a 404 on the live site and `debug.html` was public because it had been committed by mistake. Fix: make sure `tests.html` is in the repository and untrack `debug.html`. I still need to confirm this on the live site once GitHub Pages has updated.
+- `tests.html` gave a 404 on the live site and `debug.html` was public because it had been committed by mistake. Fix: make sure `tests.html` is in the repository and untrack `debug.html`. After GitHub Pages updated, the live site showed the new version.
+- GitHub Pages took a while to show the new version after my push, even though the same code already worked locally. It was fine after waiting. I learned to check whether the push happened, the Actions tab and the browser cache.
 - Clicking the top "Add" button while a form was open wiped my input. Fixed by hiding the button while a form is open.
 - The repair price had too little contrast. Fixed with white text on a purple box.
 - I noticed the mouse cursor looked like a blank circle. The app only sets the normal hand cursor on buttons, so it is probably a system or browser setting. I still need to check this.
-**Tested:** I tested all of the changes locally with Live Server and they worked: `tests.html` passes, the Add button hides and returns on all three pages, the typed delete check works, and the repair price is readable in both themes. The live site has not been re-checked after this push yet.
-**What I learned:** `.gitignore` does not remove files that are already tracked, everything committed to a GitHub Pages repository is public, why it is better to prevent a mistake than to warn about it, how a disabled button works, and that safety checks are worth testing too.
-**Next:** Check the live site again once GitHub Pages has updated, then Phase 6 – Dashboard.
+**Tested:** I tested all of the changes locally with Live Server and they worked: `tests.html` passes, the Add button hides and returns on all three pages, the typed delete check works, and the repair price is readable in both themes. After GitHub Pages updated, I checked the live site and it shows the new version.
+**What I learned:** `.gitignore` does not remove files that are already tracked, everything committed to a GitHub Pages repository is public, why it is better to prevent a mistake than to warn about it, how a disabled button works, that safety checks are worth testing too, and that GitHub Pages can take several minutes to update while browsers cache files as well. The Actions tab shows whether a deployment is running or failed.
+**Next:** Phase 6 – Dashboard.
