@@ -99,8 +99,10 @@ function buildHeader(hasAppliances) {
   );
   header.append(titleBlock);
 
-  // Without appliances there is nothing to attach a task to.
-  if (hasAppliances) {
+  // Without appliances there is nothing to attach a task to. While a form is
+  // open the button is hidden: clicking it would rebuild the form and wipe
+  // whatever has been typed so far.
+  if (hasAppliances && !formOpen) {
     const addButton = el('button', 'btn btn-primary', 'Add task');
     addButton.type = 'button';
     addButton.id = 'add-task-button';

@@ -52,6 +52,14 @@ export function centsToInputText(cents) {
   return `${euros}.${rest}`;
 }
 
+// ---------- Confirmation ----------
+
+// True when what the user typed matches the phrase they were asked to type.
+// Capital letters and spaces around the text are ignored.
+export function matchesConfirmation(typed, expected) {
+  return typed.trim().toLowerCase() === expected.trim().toLowerCase();
+}
+
 // Creates an element, optionally with a CSS class and text.
 // Text is set with textContent, so anything the user typed is shown as plain
 // text and never interpreted as HTML. Use this for all user-provided text.

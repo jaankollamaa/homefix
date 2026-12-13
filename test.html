@@ -74,7 +74,7 @@
     }
 
     const { parseCost, validateRepair } = validation;
-    const { formatMoney, centsToInputText } = utils;
+    const { formatMoney, centsToInputText, matchesConfirmation } = utils;
     const { getTaskStatus, daysBetween, STATUS } = status;
 
     // ---------------------------------------------------------
@@ -170,6 +170,28 @@
     });
     test('a cost over one million euros is an error', () => {
       expectTrue('cost' in validateRepair({ ...goodInput, cost: '2000000' }, ids).errors);
+    });
+
+    // ---------------------------------------------------------
+    group('Delete confirmation: matchesConfirmation');
+
+    test('the exact phrase matches', () => {
+      expectTrue(matchesConfirmation('Delete Dishwasher', 'Delete Dishwasher'));
+    });
+    test('capital letters are ignored', () => {
+      expectTrue(matchesConfirmation('delete dishwasher', 'Delete Dishwasher'));
+    });
+    test('spaces around the text are ignored', () => {
+      expectTrue(matchesConfirmation('  Delete Dishwasher  ', 'Delete Dishwasher'));
+    });
+    test('a missing word does not match', () => {
+      expectTrue(!matchesConfirmation('Dishwasher', 'Delete Dishwasher'));
+    });
+    test('an empty box does not match', () => {
+      expectTrue(!matchesConfirmation('', 'Delete Dishwasher'));
+    });
+    test('the name of another appliance does not match', () => {
+      expectTrue(!matchesConfirmation('Delete Oven', 'Delete Dishwasher'));
     });
 
     // ---------------------------------------------------------

@@ -80,13 +80,18 @@ function buildHeader() {
     el('h1', '', 'My Appliances'),
     el('p', 'page-subtitle', 'Everything you own, in one place.')
   );
+  header.append(titleBlock);
 
-  const addButton = el('button', 'btn btn-primary', 'Add appliance');
-  addButton.type = 'button';
-  addButton.id = 'add-appliance-button';
-  addButton.addEventListener('click', () => openForm());
+  // While a form is open the button is hidden: clicking it would rebuild the
+  // form and wipe whatever has been typed so far.
+  if (!formOpen) {
+    const addButton = el('button', 'btn btn-primary', 'Add appliance');
+    addButton.type = 'button';
+    addButton.id = 'add-appliance-button';
+    addButton.addEventListener('click', () => openForm());
+    header.append(addButton);
+  }
 
-  header.append(titleBlock, addButton);
   return header;
 }
 
@@ -297,6 +302,7 @@ function openDeleteDialog(appliance) {
     text: 'Only delete it once it is gone. This also permanently removes all of its maintenance tasks and repair history, and it can’t be undone.',
     cancelLabel: 'No, keep it',
     confirmLabel: 'Yes, delete it',
+    typedPhrase: `Delete ${appliance.name}`, // the extra safety check
     onConfirm: () => {
       try {
         deleteAppliance(appliance.id);

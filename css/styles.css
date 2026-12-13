@@ -443,6 +443,18 @@ h1, h2, h3, p {
   background: var(--overdue-bg);
 }
 
+/* A greyed-out button that cannot be used yet. Must stay below the hover rules. */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover,
+.btn:disabled:active {
+  transform: none;
+  filter: none;
+}
+
 /* ---------- Messages ---------- */
 .message {
   margin-bottom: 20px;
@@ -473,8 +485,12 @@ h1, h2, h3, p {
 }
 
 /* ---------- Forms ---------- */
+
+/* An open form stands out from the page: a purple outline and a soft glow. */
 .form-card {
   margin-bottom: 28px;
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow);
 }
 
 .form-grid {
@@ -714,12 +730,12 @@ h1, h2, h3, p {
   color: var(--muted);
 }
 
+/* The cost: a solid purple box with white text. */
 .repair-cost {
   padding: 2px 12px;
-  border: 1px solid var(--accent-border);
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--accent-1);
+  color: #ffffff;
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -791,6 +807,38 @@ h1, h2, h3, p {
 .confirm-name {
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* The "type this phrase to confirm" box. */
+.confirm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0 4px;
+}
+
+.confirm-label {
+  font-size: 0.9rem;
+}
+
+.confirm-label strong {
+  overflow-wrap: anywhere;
+}
+
+.confirm-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--field-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.confirm-input:focus-visible {
+  border-color: var(--accent-text);
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
 }
 
 /* ---------- Reduced motion: no animations for people who ask for that ---------- */

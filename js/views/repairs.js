@@ -90,8 +90,10 @@ function buildHeader(hasAppliances) {
   );
   header.append(titleBlock);
 
-  // Without appliances there is nothing to attach a repair to.
-  if (hasAppliances) {
+  // Without appliances there is nothing to attach a repair to. While a form is
+  // open the button is hidden: clicking it would rebuild the form and wipe
+  // whatever has been typed so far.
+  if (hasAppliances && !formOpen) {
     const addButton = el('button', 'btn btn-primary', 'Add repair');
     addButton.type = 'button';
     addButton.id = 'add-repair-button';
