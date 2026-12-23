@@ -4,7 +4,7 @@ import { el, matchesConfirmation } from './utils.js';
 
 // container:    where to put the dialog (any element on the page)
 // title:        the question, shown at the top
-// itemName:     the name of the thing being deleted (shown in bold)
+// itemName:     the name of the record in question (shown in bold)
 // text:         an explanation of what will happen
 // onConfirm:    called only if the user chooses the confirm button
 // typedPhrase:  optional. If given, the user must type this phrase before the

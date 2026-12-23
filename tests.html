@@ -545,6 +545,28 @@
     });
 
     // ---------------------------------------------------------
+    group('Code review fixes (Phase 9)');
+
+    test('a double space in a name does not block the delete confirmation', () => {
+      expectTrue(matchesConfirmation('Delete Big Oven', 'Delete Big  Oven'));
+    });
+    test('the appliance label adds brand and model when known', () => {
+      expectEqual(utils.applianceLabel({ name: 'Oven' }), 'Oven');
+      expectEqual(utils.applianceLabel({ name: 'Oven', brand: 'Bosch', model: 'X1' }), 'Oven (Bosch X1)');
+    });
+    test('a new data problem is reported straight away, and only once', () => {
+      let calls = 0;
+      storage.onDataWarning(() => calls++);
+      const items = new Map([['homefix-data', '{"version":1,"appliances":[null],"tasks":[],"repairs":[]}']]);
+      withStorage(fakeStorage(items), () => {
+        storage.loadData();
+        storage.loadData();
+      });
+      storage.onDataWarning(() => {});
+      expectEqual(calls, 1);
+    });
+
+    // ---------------------------------------------------------
     summary.textContent = `${passed} passed, ${failed} failed`;
     summary.className = failed === 0 ? 'all-pass' : 'has-fail';
   </script>

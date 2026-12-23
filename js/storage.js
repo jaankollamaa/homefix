@@ -1,5 +1,5 @@
 // Storage layer: the only file that talks to LocalStorage.
-// It knows nothing about appliances, only how to load and save one data object.
+// It loads and saves one data object, and checks it on the way in.
 
 import { checkData } from './record-checks.js';
 
@@ -61,14 +61,22 @@ function backUp(rawText) {
 // The latest problem found, as a sentence to show on screen. It is remembered
 // until the page is reloaded, even after a save has replaced the damaged data.
 let warning = null;
+let warningListener = () => {};
+
+// "listener" is called whenever a new problem is found.
+export function onDataWarning(listener) {
+  warningListener = listener;
+}
 
 export function getDataWarning() {
   return warning;
 }
 
 function warn(text) {
-  if (warning !== text) console.warn(`HomeFix: ${text}`);
+  if (warning === text) return;
+  console.warn(`HomeFix: ${text}`);
   warning = text;
+  warningListener();
 }
 
 function count(number, word) {

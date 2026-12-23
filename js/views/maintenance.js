@@ -21,7 +21,7 @@ import {
   confirmDiscard,
 } from '../form-helpers.js';
 import { openConfirmDialog } from '../dialog.js';
-import { el, getTodayString } from '../utils.js';
+import { el, getTodayString, applianceLabel } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
@@ -168,12 +168,6 @@ function buildNoAppliancesCard() {
 }
 
 // ---------- Form ----------
-
-// "Dishwasher (Bosch SMS46)" helps tell similar appliances apart.
-function applianceLabel(appliance) {
-  const details = [appliance.brand, appliance.model].filter(Boolean).join(' ');
-  return details ? `${appliance.name} (${details})` : appliance.name;
-}
 
 function buildForm() {
   const appliances = [...getAppliances()].sort((a, b) => a.name.localeCompare(b.name));

@@ -28,6 +28,12 @@ export function formatDate(dateString) {
   return `${day}-${month}-${year}`;
 }
 
+// "Dishwasher (Bosch SMS46)" helps tell similar appliances apart.
+export function applianceLabel(appliance) {
+  const details = [appliance.brand, appliance.model].filter(Boolean).join(' ');
+  return details ? `${appliance.name} (${details})` : appliance.name;
+}
+
 // ---------- Money ----------
 // Money is stored as whole cents (an integer), never as a decimal number,
 // because decimals like 0.1 + 0.2 are not exact in a computer.
@@ -55,10 +61,14 @@ export function centsToInputText(cents) {
 // ---------- Confirmation ----------
 
 // True when what the user typed matches the phrase they were asked to type.
-// Capital letters and spaces around the text are ignored.
+// Capital letters and extra spaces are ignored. The page shows a double space
+// as a single one, so the user could not know to type it twice.
 export function matchesConfirmation(typed, expected) {
-  return typed.trim().toLowerCase() === expected.trim().toLowerCase();
+  const simplify = (text) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  return simplify(typed) === simplify(expected);
 }
+
+// ---------- Elements ----------
 
 // Creates an element, optionally with a CSS class and text.
 // Text is set with textContent, so anything the user typed is shown as plain

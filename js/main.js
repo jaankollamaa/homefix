@@ -4,7 +4,7 @@ import { render as renderMaintenance } from './views/maintenance.js';
 import { render as renderRepairs } from './views/repairs.js';
 import { render as renderDiary } from './views/diary.js';
 import { initThemeToggle } from './theme.js';
-import { getDataWarning } from './storage.js';
+import { getDataWarning, onDataWarning } from './storage.js';
 
 // Each route has a page title and a function that draws its content.
 const routes = {
@@ -54,9 +54,10 @@ function showCurrentRoute() {
 
   content.replaceChildren(); // clear the previous page
   route.render(content);
-  showDataWarning(); // drawing the page reads the data
+  showDataWarning(); // keeps an earlier warning on screen
 }
 
+onDataWarning(showDataWarning); // a problem can also turn up between page changes
 window.addEventListener('hashchange', showCurrentRoute);
 showCurrentRoute(); // draw the right page when the app first loads
 initThemeToggle();

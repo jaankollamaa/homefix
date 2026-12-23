@@ -1,4 +1,4 @@
-// Small pieces shared by every form and page (appliances, maintenance, later repairs).
+// Small pieces shared by the appliance, maintenance and repair forms and pages.
 
 import { el, formatDate } from './utils.js';
 import { openConfirmDialog } from './dialog.js';

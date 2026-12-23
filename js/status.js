@@ -64,7 +64,7 @@ export function groupTasksByStatus(tasks, today) {
   return groups;
 }
 
-// A short readable line, for example "Due 1 Dec 2026 · 3 days overdue".
+// A short readable line, for example "Due 01-12-2026 · 3 days overdue".
 export function describeDueDate(task, today) {
   const due = `Due ${formatDate(task.dueDate)}`;
 

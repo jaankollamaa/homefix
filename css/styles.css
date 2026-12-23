@@ -121,7 +121,7 @@ h1, h2, h3, p {
   color: #ffffff;
 }
 
-/* ---------- Top bar (the old sidebar, restyled) ---------- */
+/* ---------- Top bar ---------- */
 .app {
   min-height: 100vh;
 }

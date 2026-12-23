@@ -318,3 +318,16 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 86 tests pass. No page scrolled sideways after the fix, and adding, editing, completing and deleting worked with the keyboard. I then checked that data survives a full browser restart and that the mouse cursor looks normal; both passed. A real phone has not been tried.
 **What I learned:** Test layouts with awkward data, not just tidy examples.
 **Next:** Phase 9 – Finalization.
+
+## 2026-12-23 – Code review
+**Phase:** 9 – Finalization
+**What I did:**
+- Reviewed the scripts and moved the appliance label, which two pages duplicated, into `js/utils.js`.
+- Fixed two bugs: a double space in an appliance name made the delete confirmation almost impossible to type, and a data warning could stay hidden until I changed pages.
+- Corrected outdated comments and added three tests. `tests.html` now has 89 tests.
+**Files changed:** js/utils.js, js/storage.js, js/main.js, js/views/maintenance.js, js/views/repairs.js, js/form-helpers.js, js/status.js, js/dialog.js, css/styles.css, tests.html, logs.md
+**Decisions and why:** A minor problem with the appliance dropdown after changes in another tab got its own issue instead of being fixed here.
+**Problems and fixes:** The two bugs above.
+**Tested:** All 89 tests pass. I checked the label, the warning and the delete confirmation in the browser.
+**What I learned:** A page shows a double space as one, so what the user sees can differ from what is saved.
+**Next:** The documentation and screenshots.
