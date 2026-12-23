@@ -438,3 +438,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** On my computer the runner passed with 107 tests, and failed when I broke one rule and when the code did not load. It had not yet run on GitHub when this was written.
 **What I learned:** A test run should fail when the tests cannot start, not only when one of them fails.
 **Next:** Check the app on a real phone (#18).
+
+## 2026-12-23 – Collapsible diary entries
+**Phase:** After the plan – Improvements (#19)
+**What I did:**
+- Made each diary entry expandable and collapsible, with only the newest one open.
+- Added a button that expands or collapses all entries.
+**Files changed:** js/views/diary.js, css/styles.css, logs.md
+**Decisions and why:** I used the browser's own details element, which already works with the keyboard.
+**Problems and fixes:** None.
+**Tested:** Expanded and collapsed all entries, opened one with the keyboard, and checked a mobile-sized screen and the light theme.
+**What I learned:** A built-in HTML element can replace code I would otherwise write myself.
+**Next:** Check the app on a real phone (#18).

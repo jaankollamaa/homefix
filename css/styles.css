@@ -799,8 +799,30 @@ a.btn {
 }
 
 /* ---------- Dev Diary ---------- */
+.diary-toggle {
+  margin-bottom: 16px;
+}
+
 .diary-entry {
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.diary-entry summary {
+  cursor: pointer;
+}
+
+/* The heading sits on the same line as the browser's open/close arrow. */
+.diary-entry summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.diary-entry[open] summary {
+  margin-bottom: 14px;
 }
 
 .diary-entry p {

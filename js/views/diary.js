@@ -29,7 +29,7 @@ async function loadDiary(body) {
       throw new Error(`Server answered with status ${response.status}`);
     }
     const text = await response.text();
-    body.replaceChildren(...buildEntries(text));
+    body.replaceChildren(...buildDiary(text));
   } catch (error) {
     console.error('HomeFix: could not load the diary.', error);
     body.replaceChildren(buildErrorCard());
@@ -38,7 +38,7 @@ async function loadDiary(body) {
 
 // Every entry in logs.md starts with a "## " heading.
 // The lookahead (?=## ) splits the text before each one without removing it.
-function buildEntries(text) {
+function buildDiary(text) {
   const entries = text
     .split(/^(?=## )/m)
     .filter((chunk) => chunk.startsWith('## '))
@@ -48,11 +48,45 @@ function buildEntries(text) {
     return [el('p', 'empty-state', 'No diary entries yet.')];
   }
 
-  return entries.map((chunk) => {
-    const card = el('article', 'card diary-entry');
-    card.append(renderMarkdown(chunk));
-    return card;
+  const cards = entries.map(buildEntry);
+  cards[0].open = true; // the newest entry starts expanded
+
+  return [buildToggleAll(cards), ...cards];
+}
+
+// <details> is the browser's own expandable box: clicking its <summary> (or
+// pressing Enter or Space on it) shows and hides the rest.
+function buildEntry(chunk) {
+  const [firstLine, ...rest] = chunk.split('\n');
+
+  const summary = el('summary');
+  summary.append(el('h2', '', firstLine.replace(/^## /, '').trim()));
+
+  const card = el('details', 'card diary-entry');
+  card.append(summary, renderMarkdown(rest.join('\n')));
+  return card;
+}
+
+// Expands every entry, or collapses them all if they are already expanded.
+function buildToggleAll(cards) {
+  const button = el('button', 'btn btn-secondary diary-toggle');
+  button.type = 'button';
+
+  const allOpen = () => cards.every((card) => card.open);
+  const updateLabel = () => {
+    button.textContent = allOpen() ? 'Collapse all' : 'Expand all';
+  };
+
+  button.addEventListener('click', () => {
+    const open = !allOpen();
+    cards.forEach((card) => (card.open = open));
+    updateLabel();
   });
+  // Entries can also be opened and closed one at a time.
+  cards.forEach((card) => card.addEventListener('toggle', updateLabel));
+
+  updateLabel();
+  return button;
 }
 
 function buildErrorCard() {
