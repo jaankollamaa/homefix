@@ -343,3 +343,16 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 91 tests pass. I checked both forms in the browser by adding an appliance directly to storage, as another tab would.
 **What I learned:** Keeping an element between redraws means its contents must be refreshed by hand.
 **Next:** The documentation and screenshots.
+
+## 2026-12-23 – Documentation
+**Phase:** 9 – Finalization
+**What I did:**
+- Rewrote the README to describe the finished app, how to run it and its tests, and its limits.
+- Added four screenshots with made-up data and a portfolio description.
+- Marked Phase 9 as done and ticked the last completion criterion.
+**Files changed:** README.md, docs/screenshots/ (new), logs.md
+**Decisions and why:** The limits are written down, so nobody expects backups or synchronization that the app does not have.
+**Problems and fixes:** None.
+**Tested:** The app files on the live site matched `main` and all 91 tests passed there.
+**What I learned:** Documentation should describe what the app does now, not what was planned.
+**Next:** The planned project is complete. Future improvements are listed in the README.

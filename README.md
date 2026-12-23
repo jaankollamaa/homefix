@@ -1,29 +1,40 @@
 # HomeFix – Household Maintenance and Repair Tracker
 
+HomeFix is a web application for keeping track of household appliances, their maintenance and their repair history. It runs entirely in the browser, with no account and no server.
+
 ## Live Demo
 
 - **Application:** [https://jaankollamaa.github.io/homefix/](https://jaankollamaa.github.io/homefix/)
 - **Development diary:** [https://jaankollamaa.github.io/homefix/#diary](https://jaankollamaa.github.io/homefix/#diary)
+- **Tests:** [https://jaankollamaa.github.io/homefix/tests.html](https://jaankollamaa.github.io/homefix/tests.html)
+
+## Screenshots
+
+All screenshots use made-up data.
+
+### Dashboard
+![Dashboard with appliance and task counts and a list of tasks needing attention](docs/screenshots/dashboard.jpg)
+
+### My Appliances
+![Three appliance cards with their brand, model and purchase date](docs/screenshots/appliances.jpg)
+
+### Maintenance
+![Overdue and upcoming maintenance tasks](docs/screenshots/maintenance.jpg)
+
+### Repair History
+![Repair records with dates, costs and the total cost](docs/screenshots/repairs.jpg)
 
 ## 1. Project Name
 
 **HomeFix – Household Maintenance and Repair Tracker**
 
-HomeFix is a web application designed to help users organize and manage household appliances, maintenance schedules and repair history.
-
 ## 2. Project Purpose
 
-The purpose of HomeFix is to provide a centralized place where users can manage information about their household appliances and keep track of their maintenance.
+Many households own several appliances, such as washing machines, dishwashers, refrigerators and ovens. Information about their maintenance, repairs and purchase details is often scattered across different documents or simply forgotten.
 
-Many households own several appliances, such as washing machines, dishwashers, refrigerators and ovens. However, information about their maintenance, repairs and purchase details is often scattered across different documents or simply forgotten.
-
-HomeFix aims to solve this problem by allowing users to register appliances, document repairs, schedule maintenance tasks and keep a complete history for each appliance.
-
-The main goal is to make household maintenance easier to organize and help users extend the lifespan of their appliances through better maintenance management.
+HomeFix keeps it in one place: you register your appliances, schedule maintenance tasks and record repairs, so each appliance has a history. This makes household maintenance easier to organize and can help appliances last longer.
 
 ## 3. Target Audience
-
-The application is intended for:
 
 - Homeowners who want to manage their household appliances.
 - People living in apartments who want to keep track of maintenance.
@@ -31,62 +42,66 @@ The application is intended for:
 - Landlords who manage appliances in rental properties.
 - Anyone who wants to organize household maintenance information in one place.
 
-## 4. Functionality
-
-The application will include the following features:
+## 4. Features
 
 ### 4.1 Appliance Management
-- Add new household appliances.
-- Enter appliance names, brands, models and purchase dates.
-- View a list of registered appliances.
-- Edit or delete appliance information.
+- Add, edit and delete appliances. Only the name is required; category, brand, model and purchase date are optional.
+- Deleting an appliance also deletes its tasks and repairs, so you have to type a confirmation first.
 
 ### 4.2 Maintenance Tracking
-- Create maintenance tasks for individual appliances.
-- Set maintenance descriptions and due dates.
-- View upcoming and overdue maintenance tasks.
-- Mark maintenance tasks as completed.
+- Create tasks for an appliance with a title, due date and optional description.
+- Tasks are grouped into overdue, upcoming and completed.
+- Mark tasks as done, or reopen them.
 
 ### 4.3 Repair History
-- Record appliance problems and malfunctions.
-- Add descriptions of repairs and troubleshooting activities.
-- Record repair dates and associated costs.
-- View previous repair records.
+- Record a problem, what was done, the repair date and the cost.
+- See every repair, newest first, with the total cost.
 
 ### 4.4 Dashboard
-- Display the total number of registered appliances.
-- Show upcoming maintenance tasks.
-- Highlight overdue maintenance tasks.
-- Display recently completed repairs and maintenance activities.
+- Counts of appliances, tasks due in the next 30 days and overdue tasks.
+- A list of what needs attention and the 5 latest repairs and completed tasks.
 
-### 4.5 Data Storage
-- Save appliance information and maintenance records.
-- Retrieve previously saved information.
-- Ensure that data remains available after refreshing or reopening the application.
+### 4.5 Usability and Data Safety
+- Light and dark theme, and a layout for both desktop and mobile screens.
+- Asks before discarding changes when you open another record in a half-filled form.
+- Data is saved in the browser and checked when loaded. Damaged data is backed up and the app shows a warning.
 
 ## 5. Technologies
 
-The following technologies and tools are planned for the development:
-
 | Technology | Purpose |
 |---|---|
-| HTML | Creating the structure of the application. |
-| CSS | Styling and designing the user interface. |
-| JavaScript | Implementing application functionality and logic. |
-| LocalStorage | Storing user data locally in the browser. |
-| Git | Tracking changes and managing source code versions. |
-| GitHub | Hosting the source code and project documentation. |
-| Visual Studio Code | Development environment. |
+| HTML | Structure of the application. |
+| CSS | Styling and responsive layout. |
+| JavaScript (ES modules) | Application logic. |
+| LocalStorage | Storing data in the browser. |
+| Git and GitHub | Version control, issues and documentation. |
+| GitHub Pages | Hosting the live application. |
 
-The initial version will use HTML, CSS and JavaScript without requiring a backend server or external database.
+There is no framework, build step, dependency, backend or external database.
 
-LocalStorage will be used to save information directly in the browser.
+## 6. Running the App and the Tests
 
-LocalStorage keeps data only in one browser on one device. It is not encrypted, not backed up, and the data is lost if the user clears the browser's site data. For this reason, HomeFix is not a secure cloud storage solution.
+The app uses JavaScript modules, which browsers do not load from a file opened by double-clicking. It needs a local web server:
 
-## 6. Implementation Plan
+1. Clone the repository: `git clone https://github.com/jaankollamaa/homefix.git`
+2. Open the folder in Visual Studio Code.
+3. Start the **Live Server** extension on `index.html`.
 
-The development is divided into nine stages. Stages marked "done" are finished.
+To run the tests, open `tests.html` through the same server. The page shows how many tests passed and failed. The tests do not change your saved data.
+
+## 7. Limits
+
+- Data stays in one browser on one device. It is not synchronized, not encrypted and not backed up elsewhere.
+- Clearing the browser's site data deletes it. HomeFix is not secure cloud storage.
+- Backups of damaged data are also kept in the browser, and restoring one is a manual job.
+- If the same record is edited in two tabs, the last save wins.
+- An open tab shows changes made in another tab only when it redraws.
+- Leaving a page, or deleting or completing the record you are editing, closes the form without asking.
+- The mobile layout was checked with mobile-sized screens in a desktop browser, not on a real phone.
+
+## 8. Implementation Plan
+
+The development was divided into nine stages.
 
 ### Phase 1 – Project Setup and Planning (done)
 - Create the GitHub repository and write the project plan.
@@ -126,14 +141,12 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Fix errors and unexpected behavior.
 - Improve usability.
 
-### Phase 9 – Finalization (planned)
+### Phase 9 – Finalization (done)
 - Review the source code and complete the documentation with screenshots.
 - Keep the published GitHub Pages version up to date.
 - Prepare a portfolio description.
 
-## 7. Completion Criteria
-
-The project will be considered complete when the following requirements are met:
+## 9. Completion Criteria
 
 - [x] Users can add, edit and delete household appliances.
 - [x] Users can create maintenance tasks and assign due dates.
@@ -144,11 +157,15 @@ The project will be considered complete when the following requirements are met:
 - [x] The application has a functional and user-friendly interface.
 - [x] The application works on both desktop and mobile devices.
 - [x] The main functionality has been tested and works as expected.
-- [ ] Project documentation is available in the GitHub repository.
+- [x] Project documentation is available in the GitHub repository.
+
+## 10. Portfolio Description
+
+**HomeFix** is a household maintenance and repair tracker that I built with plain HTML, CSS and JavaScript. It manages appliances, maintenance schedules and repair costs, shows what needs attention on a dashboard and stores everything in the browser. Working on it, I practised splitting an app into data, logic and view layers, handling dates and money correctly, protecting saved data from damage, writing automated tests and working with GitHub issues and branches.
 
 ## Future Improvements
 
-If development continues beyond the initial version, the following features could be considered:
+These are not part of the initial scope but could be considered in future versions:
 
 - User registration and authentication.
 - Cloud-based data storage and synchronization.
@@ -159,10 +176,8 @@ If development continues beyond the initial version, the following features coul
 - Multiple household management.
 - Automatic maintenance recommendations.
 
-These improvements are not part of the initial project scope but could be considered in future versions.
-
 ---
 
 **Project:** HomeFix – Household Maintenance and Repair Tracker  
 **Type:** Web Application  
-**Status:** In development
+**Status:** Complete
