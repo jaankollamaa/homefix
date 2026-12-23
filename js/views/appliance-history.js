@@ -3,7 +3,7 @@
 
 import { getAppliances, getTasks, getRepairs } from '../store.js';
 import { getApplianceHistory } from '../history.js';
-import { STATUS, groupTasksByStatus, describeDueDate, describeRepeat } from '../status.js';
+import { STATUS, groupTasksByStatus, describeDueDate, describeRepeat, getWarrantyStatus } from '../status.js';
 import { el, formatDate, formatMoney, getTodayString, applianceLabel } from '../utils.js';
 
 const STATUS_TITLES = {
@@ -79,10 +79,14 @@ function buildDetails(appliance) {
     ['Brand', appliance.brand],
     ['Model', appliance.model],
     ['Purchased', appliance.purchaseDate ? formatDate(appliance.purchaseDate) : ''],
+    ['Warranty until', appliance.warrantyEnd ? formatDate(appliance.warrantyEnd) : ''],
   ].filter(([, value]) => value);
   rows.forEach(([label, value]) => list.append(el('dt', '', label), el('dd', '', value)));
 
   card.append(rows.length ? list : el('p', 'empty-state', 'No further details.'));
+  if (getWarrantyStatus(appliance, getTodayString()) === 'expired') {
+    card.append(el('span', 'status-badge status-overdue warranty-badge', 'Warranty expired'));
+  }
   return card;
 }
 

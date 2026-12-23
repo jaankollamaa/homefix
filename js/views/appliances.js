@@ -6,7 +6,8 @@ import {
   deleteAppliance,
 } from '../store.js';
 import { validateAppliance } from '../validation.js';
-import { el, formatDate } from '../utils.js';
+import { el, formatDate, getTodayString } from '../utils.js';
+import { getWarrantyStatus } from '../status.js';
 import {
   createField,
   createTextInput,
@@ -39,6 +40,7 @@ const FIELD_IDS = {
   brand: 'appliance-brand',
   model: 'appliance-model',
   purchaseDate: 'appliance-purchase-date',
+  warrantyEnd: 'appliance-warranty-end',
 };
 
 export function render(container) {
@@ -189,6 +191,7 @@ function buildForm() {
   const brandInput = createTextInput(existing?.brand, 60);
   const modelInput = createTextInput(existing?.model, 60);
   const dateInput = createDateInput(existing?.purchaseDate);
+  const warrantyInput = createDateInput(existing?.warrantyEnd);
 
   // Category: dropdown plus a text box that appears for "Other"
   const categorySelect = buildCategorySelect();
@@ -221,7 +224,8 @@ function buildForm() {
     createField('appliance-category', 'Category', categorySelect, customInput),
     createField('appliance-brand', 'Brand', brandInput),
     createField('appliance-model', 'Model', modelInput),
-    createField('appliance-purchase-date', 'Purchase date (dd-mm-yyyy)', dateInput)
+    createField('appliance-purchase-date', 'Purchase date (dd-mm-yyyy)', dateInput),
+    createField('appliance-warranty-end', 'Warranty ends (dd-mm-yyyy)', warrantyInput)
   );
 
   const hint = el('p', 'form-hint', '* required. Everything else is optional.');
@@ -255,6 +259,7 @@ function buildForm() {
       brand: brandInput.value,
       model: modelInput.value,
       purchaseDate: readDateInput(dateInput),
+      warrantyEnd: readDateInput(warrantyInput),
     });
 
     if (!result.isValid) {
@@ -321,6 +326,10 @@ function buildCard(appliance) {
     card.append(el('span', 'badge', appliance.category));
   }
 
+  if (getWarrantyStatus(appliance, getTodayString()) === 'expired') {
+    card.append(el('span', 'status-badge status-overdue warranty-badge', 'Warranty expired'));
+  }
+
   // Only show details that were actually filled in.
   const details = [
     { label: 'Brand', value: appliance.brand },
@@ -328,6 +337,10 @@ function buildCard(appliance) {
     {
       label: 'Purchased',
       value: appliance.purchaseDate ? formatDate(appliance.purchaseDate) : '',
+    },
+    {
+      label: 'Warranty until',
+      value: appliance.warrantyEnd ? formatDate(appliance.warrantyEnd) : '',
     },
   ].filter((detail) => detail.value);
 

@@ -56,6 +56,7 @@ export function validateAppliance(input) {
     brand: input.brand.trim(),
     model: input.model.trim(),
     purchaseDate: input.purchaseDate.trim(),
+    warrantyEnd: (input.warrantyEnd ?? '').trim(), // optional, may be in the past
   };
 
   const errors = {};
@@ -80,6 +81,16 @@ export function validateAppliance(input) {
       errors.purchaseDate = 'The purchase date cannot be in the future.';
     } else if (values.purchaseDate < EARLIEST_DATE) {
       errors.purchaseDate = 'That date looks too far in the past.';
+    }
+  }
+
+  if (values.warrantyEnd !== '') {
+    if (!isRealDate(values.warrantyEnd)) {
+      errors.warrantyEnd = 'Please enter a valid date, like 17-11-2026.';
+    } else if (values.warrantyEnd < EARLIEST_DATE || values.warrantyEnd > '2100-12-31') {
+      errors.warrantyEnd = 'That year looks wrong. Please check it.';
+    } else if (isRealDate(values.purchaseDate) && values.warrantyEnd < values.purchaseDate) {
+      errors.warrantyEnd = 'The warranty cannot end before the purchase date.';
     }
   }
 

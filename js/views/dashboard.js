@@ -1,11 +1,11 @@
 // Dashboard view: an overview calculated from the saved data every time it opens.
 
 import { getAppliances, getTasks, getRepairs } from '../store.js';
-import { getTasksNeedingAttention, getRecentActivity, UPCOMING_DAYS } from '../dashboard-stats.js';
-import { STATUS, describeDueDate } from '../status.js';
+import { getTasksNeedingAttention, getRecentActivity, getWarrantiesEndingSoon, UPCOMING_DAYS } from '../dashboard-stats.js';
+import { STATUS, describeDueDate, daysBetween, WARRANTY_NOTICE_DAYS } from '../status.js';
 import { buildBackupSection } from '../backup-section.js';
 import { createMessage } from '../form-helpers.js';
-import { el, formatDate, formatMoney, getTodayString } from '../utils.js';
+import { el, applianceLabel, formatDate, formatMoney, getTodayString } from '../utils.js';
 
 export function render(container) {
   const appliances = getAppliances();
@@ -56,6 +56,17 @@ export function render(container) {
             text: `Nothing is overdue or due in the next ${UPCOMING_DAYS} days.`,
             href: '#maintenance',
             linkText: 'Go to Maintenance',
+          }
+        : firstStep
+    ),
+    buildSection(
+      'Warranties ending soon',
+      getWarrantiesEndingSoon(appliances, today).map((a) => buildWarranty(a, today)),
+      hasAppliances
+        ? {
+            text: `No warranty ends in the next ${WARRANTY_NOTICE_DAYS} days.`,
+            href: '#appliances',
+            linkText: 'Go to My Appliances',
           }
         : firstStep
     ),
@@ -127,6 +138,17 @@ function buildTask(task, status, applianceName, today) {
     task.title,
     `${applianceName} · ${describeDueDate(task, today)}`,
     isOverdue ? 'task-meta task-meta-overdue' : 'task-meta'
+  );
+}
+
+function buildWarranty(appliance, today) {
+  const days = daysBetween(today, appliance.warrantyEnd);
+  const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+  return buildItem(
+    STATUS.UPCOMING,
+    'Ending soon',
+    applianceLabel(appliance),
+    `Warranty ends ${formatDate(appliance.warrantyEnd)} · ${when}`
   );
 }
 

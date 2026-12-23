@@ -478,6 +478,12 @@ a.btn {
   font-weight: 600;
 }
 
+.warranty-badge {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 8px 0;
+}
+
 /* ---------- Search and filters ---------- */
 .filter-bar {
   display: grid;

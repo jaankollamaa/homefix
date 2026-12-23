@@ -42,6 +42,17 @@ export function describeRepeat(task) {
     : `Repeats every ${task.repeatMonths} months`;
 }
 
+export const WARRANTY_NOTICE_DAYS = 30;
+
+// null (no date), 'expired', 'ending' (within the notice period) or 'active'.
+// The warranty still counts on its last day.
+export function getWarrantyStatus(appliance, today) {
+  if (!appliance.warrantyEnd) return null;
+  const days = daysBetween(today, appliance.warrantyEnd);
+  if (days < 0) return 'expired';
+  return days <= WARRANTY_NOTICE_DAYS ? 'ending' : 'active';
+}
+
 // completed -> completedAt is set
 // overdue   -> not completed and the due date is before today
 // upcoming  -> everything else (a task due today is still upcoming)

@@ -27,6 +27,7 @@ const APPLIANCE_OPTIONAL = [
   ['brand', '', isText],
   ['model', '', isText],
   ['purchaseDate', '', (v) => v === '' || isDate(v)],
+  ['warrantyEnd', '', (v) => v === '' || isDate(v)],
   ['createdAt', '', isText],
 ];
 

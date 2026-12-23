@@ -45,7 +45,7 @@ HomeFix keeps it in one place: you register your appliances, schedule maintenanc
 ## 4. Features
 
 ### 4.1 Appliance Management
-- Add, edit and delete appliances. Only the name is required; category, brand, model and purchase date are optional.
+- Add, edit and delete appliances. Only the name is required; category, brand, model, purchase date and warranty end date are optional.
 - Deleting an appliance also deletes its tasks and repairs, so you have to type a confirmation first.
 
 ### 4.2 Maintenance Tracking
@@ -62,6 +62,7 @@ Each appliance also has its own history page, showing its details, tasks, repair
 
 ### 4.4 Dashboard
 - Counts of appliances, tasks due in the next 30 days and overdue tasks.
+- Warranties ending in the next 30 days. Expired ones are marked on the appliance.
 - A list of what needs attention and the 5 latest repairs and completed tasks.
 
 ### 4.5 Usability and Data Safety
@@ -175,7 +176,6 @@ These are not part of the initial scope but could be considered in future versio
 
 - User registration and authentication.
 - Cloud-based data storage and synchronization.
-- Warranty expiration reminders.
 - Uploading appliance manuals, receipts and invoices.
 - Multiple household management.
 - Automatic maintenance recommendations.

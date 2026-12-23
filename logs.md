@@ -404,3 +404,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 104 tests passed. In the browser, searched and filtered all three pages, including searches with no results, and checked a mobile-sized screen.
 **What I learned:** Redrawing only the results keeps the cursor in the search box while typing.
 **Next:** Warranty reminders (#15).
+
+## 2026-12-23 – Warranty reminders
+**Phase:** After the plan – Future improvements (#15)
+**What I did:**
+- Added an optional warranty end date to appliances.
+- The dashboard lists warranties ending in the next 30 days, and expired ones are marked on the appliance.
+**Files changed:** js/status.js, js/dashboard-stats.js, js/validation.js, js/record-checks.js, js/views/appliances.js, js/views/appliance-history.js, js/views/dashboard.js, css/styles.css, tests.html, README.md, logs.md
+**Decisions and why:** The warranty still counts on its last day. Whether it has expired is calculated from the date and not saved.
+**Problems and fixes:** None.
+**Tested:** All 107 tests passed. In the browser, checked an ending, an expired and a missing date, entered a wrong date, and checked a mobile-sized screen.
+**What I learned:** A new field must stay optional so that older saved records keep working.
+**Next:** Share the form handling between pages (#16).

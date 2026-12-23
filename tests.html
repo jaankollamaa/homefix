@@ -337,7 +337,7 @@
 
     const goodData = () => ({
       version: 1,
-      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', createdAt: 'x' }],
+      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', warrantyEnd: '', createdAt: 'x' }],
       tasks: [{ id: 't1', applianceId: 'a1', title: 'Clean', description: '', dueDate: '2026-06-01', completedAt: null, repeatMonths: null, createdAt: 'x' }],
       repairs: [{ id: 'r1', applianceId: 'a1', problem: 'Cold', troubleshooting: '', repairDate: '2026-06-01', cost: 0, createdAt: 'x' }],
     });
@@ -622,7 +622,7 @@
 
     const exported = {
       version: 1,
-      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', createdAt: '' }],
+      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', warrantyEnd: '', createdAt: '' }],
       tasks: [{ id: 't1', applianceId: 'a1', title: 'Clean', description: '', dueDate: '2026-06-20', completedAt: null, repeatMonths: 3, createdAt: '' }],
       repairs: [{ id: 'r1', applianceId: 'a1', problem: 'Cold', troubleshooting: '', repairDate: '2026-05-01', cost: 500, createdAt: '' }],
     };
@@ -709,6 +709,31 @@
       const records = [{ applianceId: 'a1' }, { applianceId: 'a2' }];
       expectEqual(filters.ofAppliance(records, 'a2'), [{ applianceId: 'a2' }]);
       expectEqual(filters.ofAppliance(records, ''), records);
+    });
+
+    // ---------------------------------------------------------
+    group('Warranties');
+
+    const warranty = (warrantyEnd) => ({ name: 'x', warrantyEnd });
+    test('the status follows the end date, including the last day', () => {
+      expectEqual(
+        ['', '2026-06-14', '2026-06-15', '2026-07-15', '2026-07-16'].map((d) =>
+          status.getWarrantyStatus(warranty(d), '2026-06-15')),
+        [null, 'expired', 'ending', 'ending', 'active']
+      );
+      expectEqual(status.getWarrantyStatus({ name: 'old record' }, '2026-06-15'), null);
+    });
+    test('the dashboard lists warranties ending soon, earliest first', () => {
+      const list = [warranty('2026-07-01'), warranty('2026-06-20'), warranty('2026-01-01'), warranty('')];
+      expectEqual(dashboard.getWarrantiesEndingSoon(list, '2026-06-15').map((a) => a.warrantyEnd), ['2026-06-20', '2026-07-01']);
+    });
+    test('the warranty date is optional, real and not before the purchase', () => {
+      const check = (warrantyEnd) => validation.validateAppliance(
+        { name: 'x', category: '', brand: '', model: '', purchaseDate: '2025-01-10', warrantyEnd });
+      expectEqual(
+        ['', '2027-01-10', '2025-06-01', '2025-01-09', '2026-02-30', '2101-01-01', 'soon'].map((d) => check(d).isValid),
+        [true, true, true, false, false, false, false]
+      );
     });
 
     // ---------------------------------------------------------

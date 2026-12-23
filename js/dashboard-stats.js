@@ -1,7 +1,7 @@
 // What the dashboard shows, worked out from the saved data. Like status.js,
 // these are pure functions: "today" is passed in, which makes them easy to test.
 
-import { STATUS, groupTasksByStatus, daysBetween } from './status.js';
+import { STATUS, groupTasksByStatus, daysBetween, getWarrantyStatus } from './status.js';
 
 export const UPCOMING_DAYS = 30;
 export const RECENT_LIMIT = 5;
@@ -16,6 +16,13 @@ export function getTasksNeedingAttention(tasks, today) {
       (task) => daysBetween(today, task.dueDate) <= UPCOMING_DAYS
     ),
   };
+}
+
+// Appliances whose warranty ends soon, the one ending first at the top.
+export function getWarrantiesEndingSoon(appliances, today) {
+  return appliances
+    .filter((appliance) => getWarrantyStatus(appliance, today) === 'ending')
+    .sort((a, b) => a.warrantyEnd.localeCompare(b.warrantyEnd));
 }
 
 // The latest repairs and completed tasks in one list, newest first. Each item
