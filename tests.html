@@ -468,6 +468,83 @@
     });
 
     // ---------------------------------------------------------
+    group('validateAppliance');
+
+    const appliance = (changes) => validation.validateAppliance({
+      name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', ...changes,
+    });
+    const errorFields = (result) => Object.keys(result.errors);
+
+    test('only the name is required', () => {
+      expectEqual(appliance({}).isValid, true);
+    });
+    test('text is trimmed', () => {
+      expectEqual(appliance({ name: '  Oven  ' }).values.name, 'Oven');
+    });
+    test('a name of only spaces is an error', () => {
+      expectEqual(errorFields(appliance({ name: '   ' })), ['name']);
+    });
+    test('a name of 60 characters passes, 61 is an error', () => {
+      expectEqual(appliance({ name: 'a'.repeat(60) }).isValid, true);
+      expectEqual(errorFields(appliance({ name: 'a'.repeat(61) })), ['name']);
+    });
+    test('too long optional text is an error', () => {
+      const long = 'a'.repeat(61);
+      expectEqual(errorFields(appliance({ category: long, brand: long, model: long })), ['category', 'brand', 'model']);
+    });
+    test('an impossible, future or very old purchase date is an error', () => {
+      for (const date of ['2025-02-30', '2999-01-01', '1899-12-31', 'yesterday']) {
+        expectEqual(errorFields(appliance({ purchaseDate: date })), ['purchaseDate']);
+      }
+    });
+
+    // ---------------------------------------------------------
+    group('validateTask');
+
+    const checkTask = (changes) => validation.validateTask({
+      applianceId: 'a1', title: 'Clean', description: '', dueDate: '2026-06-01', ...changes,
+    }, ['a1']);
+
+    test('a complete task passes, also with a due date in the past', () => {
+      expectEqual(checkTask({ dueDate: '2000-01-01' }).isValid, true);
+    });
+    test('a missing appliance, title or due date is an error', () => {
+      expectEqual(errorFields(checkTask({ applianceId: 'gone', title: ' ', dueDate: '' })), ['applianceId', 'title', 'dueDate']);
+    });
+    test('too long title and description are errors', () => {
+      expectEqual(errorFields(checkTask({ title: 'a'.repeat(81), description: 'a'.repeat(501) })), ['title', 'description']);
+    });
+    test('an impossible or out of range due date is an error', () => {
+      for (const date of ['2026-13-01', '1899-12-31', '2101-01-01']) {
+        expectEqual(errorFields(checkTask({ dueDate: date })), ['dueDate']);
+      }
+    });
+    test('the completion date is checked only when given', () => {
+      expectEqual('completedAt' in checkTask({}).values, false);
+      for (const date of ['', '2026-02-30', '2999-01-01', '1899-12-31']) {
+        expectEqual(errorFields(checkTask({ completedAt: date })), ['completedAt']);
+      }
+      expectEqual(checkTask({ completedAt: '2026-06-02' }).isValid, true);
+    });
+
+    // ---------------------------------------------------------
+    group('Date input: readDateInput');
+
+    const read = (value) => forms.readDateInput({ value });
+
+    test('dashes, dots, slashes and eight digits are understood', () => {
+      for (const typed of ['17-11-2026', '17.11.2026', '17/11/2026', '17112026', ' 17-11-2026 ']) {
+        expectEqual(read(typed), '2026-11-17');
+      }
+    });
+    test('single digits are padded', () => {
+      expectEqual(read('7-1-2026'), '2026-01-07');
+    });
+    test('other text is returned unchanged, so validation can reject it', () => {
+      expectEqual([read(''), read('2026-11-17'), read('17-11-26'), read('soon')], ['', '2026-11-17', '17-11-26', 'soon']);
+    });
+
+    // ---------------------------------------------------------
     summary.textContent = `${passed} passed, ${failed} failed`;
     summary.className = failed === 0 ? 'all-pass' : 'has-fail';
   </script>

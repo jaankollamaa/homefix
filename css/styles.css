@@ -726,6 +726,7 @@ h1, h2, h3, p {
 /* ---------- Repair history ---------- */
 .repair-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long words must not widen the column */
   gap: 20px;
 }
 
@@ -736,6 +737,13 @@ h1, h2, h3, p {
   gap: 8px 16px;
   margin-bottom: 12px;
   color: var(--muted);
+}
+
+/* A very long appliance name breaks instead of widening the page on phones. */
+.task-meta,
+.repair-meta > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The cost: a solid purple box with white text. */

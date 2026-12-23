@@ -121,7 +121,7 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks and repairs.
 - Every saved record is checked when loaded. Damaged data is backed up in the browser and the app shows a warning.
 
-### Phase 8 – Testing and Refinement (planned)
+### Phase 8 – Testing and Refinement (done)
 - Test all features, form validation, status calculations and responsive layouts.
 - Fix errors and unexpected behavior.
 - Improve usability.
@@ -141,9 +141,9 @@ The project will be considered complete when the following requirements are met:
 - [x] Users can record appliance repairs and associated costs.
 - [x] The dashboard displays relevant appliance and maintenance information.
 - [x] Application data is saved and remains available after refreshing the browser.
-- [ ] The application has a functional and user-friendly interface.
-- [ ] The application works on both desktop and mobile devices.
-- [ ] The main functionality has been tested and works as expected.
+- [x] The application has a functional and user-friendly interface.
+- [x] The application works on both desktop and mobile devices.
+- [x] The main functionality has been tested and works as expected.
 - [ ] Project documentation is available in the GitHub repository.
 
 ## Future Improvements

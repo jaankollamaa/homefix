@@ -304,3 +304,17 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 72 tests pass. I checked the question and both answers in the browser on all three pages.
 **What I learned:** Reusing an element keeps what the user typed, while rebuilding it starts from the saved data.
 **Next:** The full test and refinement pass.
+
+## 2026-12-23 – Test and refinement pass
+**Phase:** 8 – Testing and Refinement
+**What I did:**
+- Added tests for appliance validation, task validation and date input. `tests.html` now has 86 tests.
+- Fixed a layout bug: a very long appliance name made the Dashboard, Maintenance and Repair History pages scroll sideways on a narrow screen.
+- Marked Phase 8 as done in the README and ticked three completion criteria.
+- Checked the pages in both themes on mobile-sized and desktop-sized screens, and the forms with the keyboard.
+**Files changed:** tests.html, css/styles.css, README.md, logs.md
+**Decisions and why:** Long words are allowed to break, so no name can widen the page.
+**Problems and fixes:** The layout bug above, found by testing with a very long name without spaces.
+**Tested:** All 86 tests pass. No page scrolled sideways after the fix, and adding, editing, completing and deleting worked with the keyboard. I then checked that data survives a full browser restart and that the mouse cursor looks normal; both passed. A real phone has not been tried.
+**What I learned:** Test layouts with awkward data, not just tidy examples.
+**Next:** Phase 9 – Finalization.
