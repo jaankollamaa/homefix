@@ -62,7 +62,7 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store, dashboard, storage, checks;
+    let validation, utils, status, store, dashboard, storage, checks, forms;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
@@ -71,6 +71,7 @@
       dashboard = await import('./js/dashboard-stats.js');
       storage = await import('./js/storage.js');
       checks = await import('./js/record-checks.js');
+      forms = await import('./js/form-helpers.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -440,6 +441,30 @@
         expectEqual(storage.saveData(goodData()), false);
         expectTrue(storage.getDataWarning().includes('blocking storage'));
       });
+    });
+
+    // ---------------------------------------------------------
+    group('Unsaved changes in a form');
+
+    const sampleForm = () => {
+      const form = document.createElement('form');
+      form.innerHTML = '<input value="Oven"><textarea></textarea>';
+      forms.rememberValues(form);
+      return form;
+    };
+    test('an untouched form has no changes', () => {
+      expectEqual(forms.hasChanges(sampleForm()), false);
+    });
+    test('typing in any box counts as a change', () => {
+      const form = sampleForm();
+      form.querySelector('textarea').value = 'note';
+      expectEqual(forms.hasChanges(form), true);
+    });
+    test('typing and then undoing it is not a change', () => {
+      const form = sampleForm();
+      form.querySelector('input').value = 'Ovens';
+      form.querySelector('input').value = 'Oven';
+      expectEqual(forms.hasChanges(form), false);
     });
 
     // ---------------------------------------------------------

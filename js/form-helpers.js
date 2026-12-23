@@ -1,6 +1,7 @@
 // Small pieces shared by every form and page (appliances, maintenance, later repairs).
 
 import { el, formatDate } from './utils.js';
+import { openConfirmDialog } from './dialog.js';
 
 // A label, an input and a hidden error line, grouped together.
 // "extra" is an optional second control placed under the input.
@@ -57,6 +58,36 @@ export function readDateInput(input) {
 
   const [, day, month, year] = match;
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
+
+// ---------- Unsaved changes ----------
+
+function readValues(form) {
+  const controls = form.querySelectorAll('input, select, textarea');
+  return JSON.stringify([...controls].map((control) => control.value));
+}
+
+// Call once the form is filled in, before the user touches it.
+export function rememberValues(form) {
+  form.dataset.initialValues = readValues(form);
+}
+
+// True if anything differs from what the form opened with.
+export function hasChanges(form) {
+  return readValues(form) !== form.dataset.initialValues;
+}
+
+// Asks before typed input is thrown away. onDiscard runs only if the user agrees.
+export function confirmDiscard(container, itemName, onDiscard) {
+  openConfirmDialog({
+    container,
+    title: 'Discard your changes?',
+    itemName,
+    text: 'The open form has changes that are not saved.',
+    cancelLabel: 'Keep editing',
+    confirmLabel: 'Discard changes',
+    onConfirm: onDiscard,
+  });
 }
 
 // A success or error box shown above the page content.

@@ -14,6 +14,9 @@ import {
   createMessage,
   clearErrors,
   showErrors,
+  rememberValues,
+  hasChanges,
+  confirmDiscard,
 } from '../form-helpers.js';
 import { openConfirmDialog } from '../dialog.js';
 import { el, formatDate, formatMoney, centsToInputText } from '../utils.js';
@@ -22,6 +25,7 @@ import { el, formatDate, formatMoney, centsToInputText } from '../utils.js';
 let pageContainer = null;
 let editingId = null; // id of the repair being edited, or null when adding a new one
 let formOpen = false;
+let formNode = null; // the open form, kept so a redraw does not wipe what was typed
 let message = null; // { type: 'success' | 'error', text }
 
 // Maps validation error names to form field ids.
@@ -47,15 +51,24 @@ function draw() {
   const parts = [buildHeader(hasAppliances)];
 
   if (message) parts.push(createMessage(message));
+  if (!formOpen) formNode = null;
 
   if (!hasAppliances) {
     parts.push(buildNoAppliancesCard());
   } else {
-    if (formOpen) parts.push(buildForm());
+    if (formOpen) parts.push(currentForm());
     parts.push(...buildList());
   }
 
   pageContainer.replaceChildren(...parts);
+}
+
+function currentForm() {
+  if (!formNode) {
+    formNode = buildForm();
+    rememberValues(formNode);
+  }
+  return formNode;
 }
 
 function focusElement(selector) {
@@ -70,8 +83,27 @@ function openForm(id = null) {
     draw();
     return;
   }
+
+  if (formOpen) {
+    // Already editing this record: keep what has been typed.
+    if (id === editingId) {
+      focusElement('#repair-appliance');
+      return;
+    }
+    if (hasChanges(formNode)) {
+      const open = getRepairs().find((record) => record.id === editingId);
+      confirmDiscard(pageContainer, open?.problem ?? 'New repair', () => showForm(id));
+      return;
+    }
+  }
+
+  showForm(id);
+}
+
+function showForm(id) {
   editingId = id;
   formOpen = true;
+  formNode = null; // build a fresh form
   message = null;
   draw();
   focusElement('#repair-appliance');

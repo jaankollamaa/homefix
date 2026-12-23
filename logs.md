@@ -288,3 +288,19 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 69 tests pass at the new address when run locally.
 **What I learned:** A file name has to match exactly, or the address gives a 404.
 **Next:** Ask before discarding typed input.
+
+## 2026-12-23 – Asking before discarding typed input
+**Phase:** 8 – Testing and Refinement
+**What I did:**
+- Clicking Edit on another record while a form has changes now asks before discarding them.
+- Fixed a related problem: deleting a card or marking another task as done no longer wipes what is typed in the open form.
+- Added three tests to `tests.html`, which now has 72 tests.
+**Files changed:** js/form-helpers.js, js/views/appliances.js, js/views/maintenance.js, js/views/repairs.js, tests.html, logs.md
+**Decisions and why:**
+- The form remembers the values it opened with, so an unchanged form is replaced without asking.
+- The open form is built once and reused when the page redraws, so its contents survive.
+- Leaving the page, and marking as done or deleting the record being edited, still close the form without asking.
+**Problems and fixes:** None.
+**Tested:** All 72 tests pass. I checked the question and both answers in the browser on all three pages.
+**What I learned:** Reusing an element keeps what the user typed, while rebuilding it starts from the saved data.
+**Next:** The full test and refinement pass.
