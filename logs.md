@@ -213,3 +213,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** I tested all of the changes locally with Live Server and they worked: `tests.html` passes, the Add button hides and returns on all three pages, the typed delete check works, and the repair price is readable in both themes. After GitHub Pages updated, I checked the live site and it shows the new version.
 **What I learned:** `.gitignore` does not remove files that are already tracked, everything committed to a GitHub Pages repository is public, why it is better to prevent a mistake than to warn about it, how a disabled button works, that safety checks are worth testing too, and that GitHub Pages can take several minutes to update while browsers cache files as well. The Actions tab shows whether a deployment is running or failed.
 **Next:** Phase 6 – Dashboard.
+
+## 2026-12-23 – Workflow rules in AGENTS.md
+**Phase:** Documentation
+**What I did:**
+- Added `AGENTS.md` with the rules for working on this project: duplicate check, issues with acceptance criteria and Connextra titles, one branch per issue, and a single-commit merge after approval.
+- Added a rule that AI agents must not add themselves as co-authors.
+**Files changed:** AGENTS.md (new), logs.md
+**Decisions and why:** The rules are kept in the repository, so they are versioned with the code and the same for every session.
+**Problems and fixes:** None.
+**Tested:** Not applicable (documentation only).
+**What I learned:** How issues, branches and squash merges fit together.
+**Next:** Phase 6 – Dashboard.
