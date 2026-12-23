@@ -26,6 +26,17 @@ function requireExisting(records, id, name) {
   }
 }
 
+// ---------- Everything at once (export and import) ----------
+
+export function getAllData() {
+  return loadData();
+}
+
+// "data" must already be checked (see readBackupText in backup.js).
+export function replaceAllData(data) {
+  commit(data);
+}
+
 // ---------- Appliances ----------
 
 // Returns the saved appliances. Treat the result as read-only.

@@ -64,6 +64,7 @@ Each appliance also has its own history page, showing its details, tasks, repair
 - A list of what needs attention and the 5 latest repairs and completed tasks.
 
 ### 4.5 Usability and Data Safety
+- Export all data to a file from the dashboard, and import it again.
 - Light and dark theme, and a layout for both desktop and mobile screens.
 - Asks before discarding changes when you open another record in a half-filled form.
 - Data is saved in the browser and checked when loaded. Damaged data is backed up and the app shows a warning.
@@ -93,8 +94,9 @@ To run the tests, open `tests.html` through the same server. The page shows how 
 
 ## 7. Limits
 
-- Data stays in one browser on one device. It is not synchronized, not encrypted and not backed up elsewhere.
+- Data stays in one browser on one device. It is not synchronized or encrypted, and it is only backed up if you export it yourself.
 - Clearing the browser's site data deletes it. HomeFix is not secure cloud storage.
+- Importing replaces all data; it does not merge two sets of records.
 - Backups of damaged data are also kept in the browser, and restoring one is a manual job.
 - If the same record is edited in two tabs, the last save wins.
 - An open tab shows changes made in another tab only when it redraws.
@@ -171,7 +173,6 @@ These are not part of the initial scope but could be considered in future versio
 
 - User registration and authentication.
 - Cloud-based data storage and synchronization.
-- Data export and import for backups.
 - Recurring maintenance tasks (for example every three months).
 - Warranty expiration reminders.
 - Uploading appliance manuals, receipts and invoices.

@@ -3,6 +3,8 @@
 import { getAppliances, getTasks, getRepairs } from '../store.js';
 import { getTasksNeedingAttention, getRecentActivity, UPCOMING_DAYS } from '../dashboard-stats.js';
 import { STATUS, describeDueDate } from '../status.js';
+import { buildBackupSection } from '../backup-section.js';
+import { createMessage } from '../form-helpers.js';
 import { el, formatDate, formatMoney, getTodayString } from '../utils.js';
 
 export function render(container) {
@@ -67,7 +69,15 @@ export function render(container) {
             linkText: 'Go to Repair History',
           }
         : firstStep
-    )
+    ),
+    buildBackupSection(() => {
+      // Redraw the whole page so every number matches the imported data.
+      container.replaceChildren();
+      render(container);
+      const done = createMessage({ type: 'success', text: 'Your data was imported.' });
+      container.prepend(done);
+      done.scrollIntoView({ block: 'nearest' });
+    })
   );
 }
 

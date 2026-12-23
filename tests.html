@@ -62,7 +62,7 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store, dashboard, storage, checks, forms, history;
+    let validation, utils, status, store, dashboard, storage, checks, forms, history, backup;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
@@ -73,6 +73,7 @@
       checks = await import('./js/record-checks.js');
       forms = await import('./js/form-helpers.js');
       history = await import('./js/history.js');
+      backup = await import('./js/backup.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -613,6 +614,36 @@
     });
     test('an appliance with no records has empty lists and no cost', () => {
       expectEqual(history.getApplianceHistory('a3', tasksOfTwo, repairsOfTwo), { tasks: [], repairs: [], totalCents: 0 });
+    });
+
+    // ---------------------------------------------------------
+    group('Export and import');
+
+    const exported = {
+      version: 1,
+      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', createdAt: '' }],
+      tasks: [{ id: 't1', applianceId: 'a1', title: 'Clean', description: '', dueDate: '2026-06-20', completedAt: null, createdAt: '' }],
+      repairs: [{ id: 'r1', applianceId: 'a1', problem: 'Cold', troubleshooting: '', repairDate: '2026-05-01', cost: 500, createdAt: '' }],
+    };
+    const fileWith = (changes) => JSON.stringify({ app: 'HomeFix', ...exported, ...changes });
+
+    test('an export can be read back unchanged', () => {
+      expectEqual(backup.readBackupText(backup.createBackupText(exported)).data, exported);
+    });
+    test('unrelated files are rejected', () => {
+      for (const text of ['hello', 'null', '[]', '{}', JSON.stringify(exported), fileWith({ tasks: 1 })]) {
+        expectEqual(Boolean(backup.readBackupText(text).error), true);
+      }
+    });
+    test('another version is rejected', () => {
+      expectEqual(Boolean(backup.readBackupText(fileWith({ version: 2 })).error), true);
+    });
+    test('a file with a damaged or repeated record is rejected', () => {
+      const orphan = fileWith({ appliances: [] });
+      const repeated = fileWith({ repairs: [exported.repairs[0], exported.repairs[0]] });
+      for (const text of [orphan, repeated]) {
+        expectEqual(backup.readBackupText(text).data, undefined);
+      }
     });
 
     // ---------------------------------------------------------

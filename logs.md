@@ -368,3 +368,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 94 tests passed. Checked the page on desktop and mobile-sized screens, in dark and light mode, and with an empty and a missing appliance.
 **What I learned:** An ID in the address lets one page show any record.
 **Next:** Export and import (#12).
+
+## 2026-12-23 – Export and import
+**Phase:** After the plan – Future improvements (#12)
+**What I did:**
+- Added a "Your data" card to the dashboard for exporting all data to a file and importing it again.
+- Import asks for confirmation before replacing the saved data.
+**Files changed:** js/backup.js (new), js/backup-section.js (new), js/store.js, js/views/dashboard.js, tests.html, README.md, logs.md
+**Decisions and why:** A file with any damaged record is rejected as a whole, so an import never loses records quietly. Import replaces the data and does not merge it.
+**Problems and fixes:** None.
+**Tested:** All 98 tests passed. In the browser, exported, cancelled an import, rejected an unrelated file, imported a changed file and restored the export. Checked the card on a mobile-sized screen. The downloaded file itself was not opened from disk.
+**What I learned:** A file from outside the app has to be checked as carefully as saved data.
+**Next:** Recurring maintenance tasks (#13).
