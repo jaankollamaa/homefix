@@ -382,6 +382,14 @@ h1, h2, h3, p {
   }
 }
 
+.dashboard-section {
+  margin-bottom: 28px;
+}
+
+.section-link {
+  margin-top: 18px;
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   padding: 9px 18px;

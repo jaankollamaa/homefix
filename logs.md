@@ -242,3 +242,20 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 50 tests pass. I also checked adding in two tabs and editing a deleted appliance in the browser.
 **What I learned:** All tabs of a site share the same LocalStorage, so a cached copy can go out of date.
 **Next:** Phase 6 – Dashboard.
+
+## 2026-12-23 – Dashboard
+**Phase:** 6 – Dashboard
+**What I did:**
+- Replaced the placeholder dashboard with real numbers: appliances, tasks due in the next 30 days and overdue tasks.
+- Added a "Needs attention" list (overdue first, then upcoming) and a "Recent activity" list of the 5 latest repairs and completed tasks.
+- Added five tests for the calculations to `test.html`, which now has 55 tests.
+- Marked Phase 6 as done in the README.
+**Files changed:** js/dashboard-stats.js (new), js/views/dashboard.js, css/styles.css, test.html, README.md, logs.md
+**Decisions and why:**
+- The calculations are pure functions in their own file, so they can be tested without the page.
+- The dashboard reuses the task status logic from Phase 4, so it always agrees with the Maintenance page about what is overdue.
+- "Upcoming" is limited to 30 days, so the list shows what needs attention soon and not everything.
+**Problems and fixes:** None.
+**Tested:** All 55 tests pass. I checked the dashboard with sample data in dark mode on a desktop-sized screen and in light mode on a mobile-sized screen.
+**What I learned:** How to build an overview from data that other pages already save.
+**Next:** Phase 7 – Data persistence.

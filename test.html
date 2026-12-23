@@ -62,12 +62,13 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store;
+    let validation, utils, status, store, dashboard;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
       status = await import('./js/status.js');
       store = await import('./js/store.js');
+      dashboard = await import('./js/dashboard-stats.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -287,6 +288,43 @@
     });
 
     Object.defineProperty(window, 'localStorage', realStorage);
+
+    // ---------------------------------------------------------
+    group('Dashboard');
+
+    const { getTasksNeedingAttention, getRecentActivity } = dashboard;
+    const task = (title, dueDate, completedAt = null) => ({ title, dueDate, completedAt });
+    const titles = (tasks) => tasks.map((t) => t.title);
+
+    test('overdue and upcoming tasks are separated and sorted by due date', () => {
+      const result = getTasksNeedingAttention(
+        [task('soon', '2026-06-20'), task('late', '2026-06-10'), task('today', '2026-06-15'), task('later', '2026-06-01')],
+        today
+      );
+      expectEqual(titles(result.overdue), ['later', 'late']);
+      expectEqual(titles(result.upcoming), ['today', 'soon']);
+    });
+    test('a task due in 30 days is included, one due in 31 days is not', () => {
+      const result = getTasksNeedingAttention([task('30', '2026-07-15'), task('31', '2026-07-16')], today);
+      expectEqual(titles(result.upcoming), ['30']);
+    });
+    test('completed tasks do not need attention', () => {
+      const result = getTasksNeedingAttention([task('done', '2026-06-01', '2026-06-02')], today);
+      expectEqual(result, { overdue: [], upcoming: [] });
+    });
+    test('recent activity mixes repairs and completed tasks, newest first', () => {
+      const items = getRecentActivity(
+        [task('done', '2026-06-01', '2026-06-10'), task('open', '2026-06-20')],
+        [{ problem: 'leak', repairDate: '2026-06-12' }, { problem: 'noise', repairDate: '2026-06-05' }]
+      );
+      expectEqual(items.map((i) => i.record.title ?? i.record.problem), ['leak', 'done', 'noise']);
+    });
+    test('recent activity shows at most 5 items', () => {
+      const repairs = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ repairDate: `2026-06-0${day}` }));
+      const items = getRecentActivity([], repairs);
+      expectEqual(items.length, 5);
+      expectEqual(items[0].date, '2026-06-07');
+    });
 
     // ---------------------------------------------------------
     summary.textContent = `${passed} passed, ${failed} failed`;

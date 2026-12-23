@@ -113,9 +113,9 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Record appliance problems, troubleshooting steps, repair dates and costs.
 - Associate repairs with appliances and display the repair history.
 
-### Phase 6 – Dashboard (planned)
+### Phase 6 – Dashboard (done)
 - Calculate appliance and maintenance statistics from the saved data.
-- Display upcoming tasks, overdue tasks and recent activity.
+- Display overdue tasks, tasks due in the next 30 days and recent activity.
 
 ### Phase 7 – Data Persistence (partly done)
 - Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks and repairs.
@@ -139,7 +139,7 @@ The project will be considered complete when the following requirements are met:
 - [x] Users can create maintenance tasks and assign due dates.
 - [x] Users can mark maintenance tasks as completed.
 - [x] Users can record appliance repairs and associated costs.
-- [ ] The dashboard displays relevant appliance and maintenance information.
+- [x] The dashboard displays relevant appliance and maintenance information.
 - [ ] Application data is saved and remains available after refreshing the browser.
 - [ ] The application has a functional and user-friendly interface.
 - [ ] The application works on both desktop and mobile devices.
