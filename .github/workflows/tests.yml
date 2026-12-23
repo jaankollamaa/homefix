@@ -1,0 +1,14 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests.html in a headless browser
+        run: node .github/run-tests.mjs

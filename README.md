@@ -93,7 +93,7 @@ The app uses JavaScript modules, which browsers do not load from a file opened b
 2. Open the folder in Visual Studio Code.
 3. Start the **Live Server** extension on `index.html`.
 
-To run the tests, open `tests.html` through the same server. The page shows how many tests passed and failed. The tests do not change your saved data.
+To run the tests, open `tests.html` through the same server. The page shows how many tests passed and failed. The tests do not change your saved data. GitHub Actions also runs them automatically on every push.
 
 ## 7. Limits
 

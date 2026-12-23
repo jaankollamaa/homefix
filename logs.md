@@ -427,3 +427,14 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 107 tests passed. In the browser, on all three pages: switching records, keeping and discarding typed input, cancelling, adding, editing, deleting and saving a record that had been removed.
 **What I learned:** Code that is nearly identical in several places can take the differences as settings.
 **Next:** Run the tests automatically on every push (#17).
+
+## 2026-12-23 – Automatic tests
+**Phase:** After the plan – Future improvements (#17)
+**What I did:**
+- Added a GitHub Actions workflow that runs tests.html on every push.
+**Files changed:** .github/workflows/tests.yml (new), .github/run-tests.mjs (new), README.md, logs.md
+**Decisions and why:** The workflow opens the same test page in a headless browser, so there is only one set of tests and no packages to install.
+**Problems and fixes:** The runner first printed the summary twice on a failure. I made its search for failed tests more exact.
+**Tested:** On my computer the runner passed with 107 tests, and failed when I broke one rule and when the code did not load. It had not yet run on GitHub when this was written.
+**What I learned:** A test run should fail when the tests cannot start, not only when one of them fails.
+**Next:** Check the app on a real phone (#18).
