@@ -99,12 +99,23 @@ export function validateTask(input, applianceIds) {
     title: input.title.trim(),
     description: input.description.trim(),
     dueDate: input.dueDate.trim(),
+    repeatMonths: null, // does not repeat
   };
 
   const errors = {};
 
   if (!applianceIds.includes(values.applianceId)) {
     errors.applianceId = 'Please choose an appliance.';
+  }
+
+  const repeat = (input.repeatMonths ?? '').trim();
+  if (repeat !== '') {
+    const months = Number(repeat);
+    if (/^\d+$/.test(repeat) && months >= 1 && months <= 120) {
+      values.repeatMonths = months;
+    } else {
+      errors.repeatMonths = 'Enter a whole number of months from 1 to 120, or leave it empty.';
+    }
   }
 
   if (values.title === '') {

@@ -52,6 +52,7 @@ HomeFix keeps it in one place: you register your appliances, schedule maintenanc
 - Create tasks for an appliance with a title, due date and optional description.
 - Tasks are grouped into overdue, upcoming and completed.
 - Mark tasks as done, or reopen them.
+- A task can repeat every chosen number of months. Completing it schedules the next one, counted from the day it was done.
 
 ### 4.3 Repair History
 - Record a problem, what was done, the repair date and the cost.
@@ -173,7 +174,6 @@ These are not part of the initial scope but could be considered in future versio
 
 - User registration and authentication.
 - Cloud-based data storage and synchronization.
-- Recurring maintenance tasks (for example every three months).
 - Warranty expiration reminders.
 - Uploading appliance manuals, receipts and invoices.
 - Multiple household management.

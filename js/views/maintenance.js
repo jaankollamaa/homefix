@@ -7,7 +7,7 @@ import {
   deleteTask,
 } from '../store.js';
 import { validateTask } from '../validation.js';
-import { STATUS, groupTasksByStatus, describeDueDate } from '../status.js';
+import { STATUS, groupTasksByStatus, describeDueDate, describeRepeat } from '../status.js';
 import {
   createField,
   createTextInput,
@@ -22,7 +22,7 @@ import {
   fillApplianceSelect,
 } from '../form-helpers.js';
 import { openConfirmDialog } from '../dialog.js';
-import { el, getTodayString } from '../utils.js';
+import { el, getTodayString, formatDate } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
@@ -38,6 +38,7 @@ const FIELD_IDS = {
   dueDate: 'task-due-date',
   description: 'task-description',
   completedAt: 'task-completed-at',
+  repeatMonths: 'task-repeat',
 };
 
 const GROUP_ORDER = [STATUS.OVERDUE, STATUS.UPCOMING, STATUS.COMPLETED];
@@ -192,6 +193,9 @@ function buildForm() {
   const titleInput = createTextInput(existing?.title, 80);
   const dueInput = createDateInput(existing?.dueDate);
 
+  const repeatInput = createTextInput(String(existing?.repeatMonths ?? ''), 3);
+  repeatInput.inputMode = 'numeric';
+
   const descriptionInput = el('textarea');
   descriptionInput.rows = 3;
   descriptionInput.maxLength = 500;
@@ -211,7 +215,8 @@ function buildForm() {
   grid.append(
     createField('task-appliance', 'Appliance *', applianceSelect),
     createField('task-title', 'Title *', titleInput),
-    createField('task-due-date', 'Due date (dd-mm-yyyy) *', dueInput)
+    createField('task-due-date', 'Due date (dd-mm-yyyy) *', dueInput),
+    createField('task-repeat', 'Repeat every (months)', repeatInput)
   );
   if (completedInput) {
     grid.append(
@@ -220,7 +225,7 @@ function buildForm() {
   }
   grid.append(descriptionField);
 
-  const hint = el('p', 'form-hint', '* required. The description is optional.');
+  const hint = el('p', 'form-hint', '* required. Leave “Repeat every” empty for a task you only do once.');
 
   const formError = el('p', 'message message-error');
   formError.setAttribute('role', 'alert');
@@ -246,6 +251,7 @@ function buildForm() {
       title: titleInput.value,
       description: descriptionInput.value,
       dueDate: readDateInput(dueInput),
+      repeatMonths: repeatInput.value,
     };
     if (completedInput) input.completedAt = readDateInput(completedInput);
 
@@ -332,7 +338,7 @@ function buildTask(task, status, today, applianceNames) {
     el(
       'p',
       status === STATUS.OVERDUE ? 'task-meta task-meta-overdue' : 'task-meta',
-      `${applianceName} · ${describeDueDate(task, today)}`
+      [applianceName, describeDueDate(task, today), describeRepeat(task)].filter(Boolean).join(' · ')
     )
   );
 
@@ -380,8 +386,9 @@ function buildTask(task, status, today, applianceNames) {
 // completedAt is today's date to complete a task, or null to reopen it.
 function changeCompletion(task, completedAt, successText) {
   try {
-    setTaskCompleted(task.id, completedAt);
-    message = { type: 'success', text: successText };
+    const next = setTaskCompleted(task.id, completedAt);
+    const scheduled = next ? ` The next one is due ${formatDate(next.dueDate)}.` : '';
+    message = { type: 'success', text: successText + scheduled };
   } catch (error) {
     message = { type: 'error', text: error.message };
   }

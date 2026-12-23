@@ -33,6 +33,7 @@ const APPLIANCE_OPTIONAL = [
 const TASK_OPTIONAL = [
   ['description', '', isText],
   ['completedAt', null, (v) => v === null || isDate(v)],
+  ['repeatMonths', null, (v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 120)],
   ['createdAt', '', isText],
 ];
 

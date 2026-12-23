@@ -24,6 +24,24 @@ export function daysBetween(fromDate, toDate) {
   return toDayNumber(toDate) - toDayNumber(fromDate);
 }
 
+// The same day of the month, "months" later. If that month is shorter, its last
+// day is used: 31 January plus one month is 28 (or 29) February.
+export function addMonths(dateString, months) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  // Day 0 of the following month is the last day of the wanted month.
+  const lastDay = new Date(Date.UTC(year, month - 1 + months + 1, 0));
+  lastDay.setUTCDate(Math.min(day, lastDay.getUTCDate()));
+  return lastDay.toISOString().slice(0, 10);
+}
+
+// For example "Repeats every 3 months", or "" for a task that does not repeat.
+export function describeRepeat(task) {
+  if (!task.repeatMonths) return '';
+  return task.repeatMonths === 1
+    ? 'Repeats every month'
+    : `Repeats every ${task.repeatMonths} months`;
+}
+
 // completed -> completedAt is set
 // overdue   -> not completed and the due date is before today
 // upcoming  -> everything else (a task due today is still upcoming)

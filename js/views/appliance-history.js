@@ -3,7 +3,7 @@
 
 import { getAppliances, getTasks, getRepairs } from '../store.js';
 import { getApplianceHistory } from '../history.js';
-import { STATUS, groupTasksByStatus, describeDueDate } from '../status.js';
+import { STATUS, groupTasksByStatus, describeDueDate, describeRepeat } from '../status.js';
 import { el, formatDate, formatMoney, getTodayString, applianceLabel } from '../utils.js';
 
 const STATUS_TITLES = {
@@ -120,7 +120,7 @@ function buildTaskItems(tasks) {
   const groups = groupTasksByStatus(tasks, today);
   return [STATUS.OVERDUE, STATUS.UPCOMING, STATUS.COMPLETED].flatMap((status) =>
     groups[status].map((task) =>
-      buildItem(status, STATUS_TITLES[status], task.title, describeDueDate(task, today), task.description)
+      buildItem(status, STATUS_TITLES[status], task.title, [describeDueDate(task, today), describeRepeat(task)].filter(Boolean).join(' · '), task.description)
     )
   );
 }

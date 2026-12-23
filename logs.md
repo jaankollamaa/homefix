@@ -380,3 +380,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 98 tests passed. In the browser, exported, cancelled an import, rejected an unrelated file, imported a changed file and restored the export. Checked the card on a mobile-sized screen. The downloaded file itself was not opened from disk.
 **What I learned:** A file from outside the app has to be checked as carefully as saved data.
 **Next:** Recurring maintenance tasks (#13).
+
+## 2026-12-23 – Repeating tasks
+**Phase:** After the plan – Future improvements (#13)
+**What I did:**
+- Added an optional "Repeat every (months)" field to maintenance tasks.
+- Completing a repeating task now creates the next one.
+**Files changed:** js/status.js, js/store.js, js/validation.js, js/record-checks.js, js/views/maintenance.js, js/views/appliance-history.js, tests.html, README.md, logs.md
+**Decisions and why:** The next due date is counted from the day the task was done, not from the old due date, so a late task is not followed by one that is already overdue. A day that does not exist in a month becomes its last day.
+**Problems and fixes:** An older test failed because its sample task had no repeat field. I updated the sample.
+**Tested:** All 102 tests passed. In the browser, completed, reopened and completed a repeating task again, which left two tasks. Checked the form on a mobile-sized screen.
+**What I learned:** Adding months to a date needs a rule for short months and leap years.
+**Next:** Search and filters (#14).

@@ -3,6 +3,7 @@
 
 import { loadData, saveData } from './storage.js';
 import { generateId } from './utils.js';
+import { addMonths } from './status.js';
 
 // Nothing is cached here: every read and every change starts from what is saved
 // right now. Another open tab may have changed it, and saving an old copy would
@@ -122,10 +123,29 @@ export function updateTask(id, fields) {
 export function setTaskCompleted(id, completedAt) {
   const data = loadData();
   requireExisting(data.tasks, id, 'task');
-  const tasks = data.tasks.map((task) =>
-    task.id === id ? { ...task, completedAt } : task
-  );
-  commit({ ...data, tasks });
+  const current = data.tasks.find((task) => task.id === id);
+  const completed = { ...current, completedAt };
+
+  // Completing a repeating task schedules the next one, counted from the day it
+  // was done. It is not created twice: the finished task remembers its
+  // successor, so reopening and completing it again adds nothing.
+  let next = null;
+  const hasNext = data.tasks.some((task) => task.id === current.nextTaskId);
+  if (completedAt && current.repeatMonths && !hasNext) {
+    const { nextTaskId, ...copied } = current;
+    next = {
+      ...copied,
+      id: generateId(),
+      dueDate: addMonths(completedAt, current.repeatMonths),
+      completedAt: null,
+      createdAt: new Date().toISOString(),
+    };
+    completed.nextTaskId = next.id;
+  }
+
+  const tasks = data.tasks.map((task) => (task.id === id ? completed : task));
+  commit({ ...data, tasks: next ? [...tasks, next] : tasks });
+  return next; // null if no new task was created
 }
 
 export function deleteTask(id) {
