@@ -62,7 +62,7 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store, dashboard, storage, checks, forms;
+    let validation, utils, status, store, dashboard, storage, checks, forms, history;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
@@ -72,6 +72,7 @@
       storage = await import('./js/storage.js');
       checks = await import('./js/record-checks.js');
       forms = await import('./js/form-helpers.js');
+      history = await import('./js/history.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -587,6 +588,31 @@
       select.value = 'a2';
       forms.fillApplianceSelect(select, oneOven);
       expectEqual(select.value, '');
+    });
+
+    // ---------------------------------------------------------
+    group('Appliance history');
+
+    const tasksOfTwo = [
+      { applianceId: 'a1', title: 'Mine', dueDate: '2026-06-20', completedAt: null },
+      { applianceId: 'a2', title: 'Other', dueDate: '2026-06-20', completedAt: null },
+    ];
+    const repairsOfTwo = [
+      { applianceId: 'a1', problem: 'old', repairDate: '2026-01-01', cost: 1000 },
+      { applianceId: 'a2', problem: 'other', repairDate: '2026-03-01', cost: 9999 },
+      { applianceId: 'a1', problem: 'new', repairDate: '2026-05-01', cost: null },
+    ];
+
+    test('only records of the chosen appliance are included', () => {
+      const result = history.getApplianceHistory('a1', tasksOfTwo, repairsOfTwo);
+      expectEqual(result.tasks.map((t) => t.title), ['Mine']);
+      expectEqual(result.repairs.map((r) => r.problem), ['new', 'old']);
+    });
+    test('the total cost counts a missing cost as zero', () => {
+      expectEqual(history.getApplianceHistory('a1', tasksOfTwo, repairsOfTwo).totalCents, 1000);
+    });
+    test('an appliance with no records has empty lists and no cost', () => {
+      expectEqual(history.getApplianceHistory('a3', tasksOfTwo, repairsOfTwo), { tasks: [], repairs: [], totalCents: 0 });
     });
 
     // ---------------------------------------------------------

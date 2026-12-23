@@ -463,6 +463,21 @@ h1, h2, h3, p {
   filter: none;
 }
 
+/* A link that looks like a button. */
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.back-link {
+  margin-bottom: 16px;
+}
+
+.back-link a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 /* ---------- Messages ---------- */
 .message {
   margin-bottom: 20px;

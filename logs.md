@@ -356,3 +356,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** The app files on the live site matched `main` and all 91 tests passed there.
 **What I learned:** Documentation should describe what the app does now, not what was planned.
 **Next:** The planned project is complete. Future improvements are listed in the README.
+
+## 2026-12-23 – Appliance history page
+**Phase:** After the plan – Future improvements (#11)
+**What I did:**
+- Added a history page for each appliance, opened with a History button on its card.
+- The page shows the appliance details, its tasks, its repairs and the total repair cost.
+**Files changed:** js/history.js (new), js/views/appliance-history.js (new), js/main.js, js/views/appliances.js, css/styles.css, tests.html, README.md, logs.md
+**Decisions and why:** The page is read-only, so adding and editing stay in one place. It is not in the menu because it always belongs to one appliance.
+**Problems and fixes:** None.
+**Tested:** All 94 tests passed. Checked the page on desktop and mobile-sized screens, in dark and light mode, and with an empty and a missing appliance.
+**What I learned:** An ID in the address lets one page show any record.
+**Next:** Export and import (#12).

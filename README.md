@@ -57,6 +57,8 @@ HomeFix keeps it in one place: you register your appliances, schedule maintenanc
 - Record a problem, what was done, the repair date and the cost.
 - See every repair, newest first, with the total cost.
 
+Each appliance also has its own history page, showing its details, tasks, repairs and total repair cost.
+
 ### 4.4 Dashboard
 - Counts of appliances, tasks due in the next 30 days and overdue tasks.
 - A list of what needs attention and the 5 latest repairs and completed tasks.

@@ -315,6 +315,10 @@ function buildCard(appliance) {
 
   const actions = el('div', 'card-actions');
 
+  const historyLink = el('a', 'btn btn-secondary', 'History');
+  historyLink.href = `#appliance/${appliance.id}`;
+  historyLink.setAttribute('aria-label', `History of ${appliance.name}`);
+
   const editButton = el('button', 'btn btn-secondary', 'Edit');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Edit ${appliance.name}`);
@@ -325,7 +329,7 @@ function buildCard(appliance) {
   deleteButton.setAttribute('aria-label', `Delete ${appliance.name}`);
   deleteButton.addEventListener('click', () => openDeleteDialog(appliance));
 
-  actions.append(editButton, deleteButton);
+  actions.append(historyLink, editButton, deleteButton);
   card.append(actions);
   return card;
 }
