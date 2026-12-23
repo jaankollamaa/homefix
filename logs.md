@@ -277,3 +277,14 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 69 tests pass. In the browser I checked the warning with damaged sample data, and that data stayed after a reload and after closing and reopening the tab. I have not yet checked it after restarting the whole browser.
 **What I learned:** Saved data cannot be trusted just because the app wrote it, so it is worth checking when it is read.
 **Next:** Phase 8 – Testing and refinement.
+
+## 2026-12-23 – Renamed the test page
+**Phase:** 8 – Testing and Refinement
+**What I did:**
+- Renamed `test.html` to `tests.html` and updated `AGENTS.md`.
+**Files changed:** tests.html (renamed from test.html), AGENTS.md, logs.md
+**Decisions and why:** My log already called the page `tests.html`, so the file now matches it and earlier entries stay as they were written.
+**Problems and fixes:** None.
+**Tested:** All 69 tests pass at the new address when run locally.
+**What I learned:** A file name has to match exactly, or the address gives a 404.
+**Next:** Ask before discarding typed input.

@@ -70,6 +70,6 @@ git push origin --delete <branch>   # only if the branch was pushed
 - Plain HTML, CSS and JavaScript (ES modules), with no framework, build step or dependencies.
 - Data is stored in the browser's LocalStorage.
 - Insert user-typed text with `textContent`, never `innerHTML`.
-- Automated tests are in `test.html`. Open it through a local server (for example Live Server).
+- Automated tests are in `tests.html`. Open it through a local server (for example Live Server).
 - `logs.md` is the development log and is shown on the app's Dev Diary page. Add an entry at the bottom for each work session, written in the first person, and include it in the issue's commit.
 - The site is published with GitHub Pages, so everything committed to `main` is public.
