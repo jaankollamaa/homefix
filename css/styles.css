@@ -478,6 +478,20 @@ a.btn {
   font-weight: 600;
 }
 
+/* ---------- Search and filters ---------- */
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  margin-bottom: 20px;
+}
+
+/* The wrapper around the results does not change their layout. */
+.results {
+  display: contents;
+}
+
 /* ---------- Messages ---------- */
 .message {
   margin-bottom: 20px;

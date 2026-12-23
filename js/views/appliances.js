@@ -18,7 +18,10 @@ import {
   rememberValues,
   hasChanges,
   confirmDiscard,
+  createSearchInput,
+  createNoResults,
 } from '../form-helpers.js';
+import { matchesSearch } from '../filters.js';
 import { openConfirmDialog } from '../dialog.js';
 
 // ---------- View state ----------
@@ -27,6 +30,7 @@ let editingId = null; // id of the appliance being edited, or null when adding a
 let formOpen = false;
 let formNode = null; // the open form, kept so a redraw does not wipe what was typed
 let message = null; // { type: 'success' | 'error', text } shown above the list
+let search = '';
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -42,6 +46,7 @@ export function render(container) {
   editingId = null;
   formOpen = false;
   message = null;
+  search = '';
   draw();
 }
 
@@ -51,8 +56,27 @@ function draw() {
   if (message) parts.push(createMessage(message));
   if (!formOpen) formNode = null;
   if (formOpen) parts.push(currentForm());
-  parts.push(buildList());
+
+  // Typing in the search box redraws only the results, so the box keeps focus.
+  const results = el('div', 'results');
+  const showResults = () => results.replaceChildren(buildList());
+  showResults();
+  if (getAppliances().length > 0) parts.push(buildSearch(showResults));
+  parts.push(results);
+
   pageContainer.replaceChildren(...parts);
+}
+
+function buildSearch(onChange) {
+  const input = createSearchInput(search);
+  input.addEventListener('input', () => {
+    search = input.value;
+    onChange();
+  });
+
+  const bar = el('div', 'filter-bar');
+  bar.append(createField('appliance-search', 'Search by name, brand or model', input));
+  return bar;
 }
 
 function currentForm() {
@@ -255,6 +279,7 @@ function buildForm() {
 
     editingId = null;
     formOpen = false;
+    search = ''; // so the saved record is not hidden by an earlier search
     draw();
     focusElement('#add-appliance-button');
   });
@@ -279,9 +304,12 @@ function buildList() {
     return card;
   }
 
+  const found = appliances.filter((a) => matchesSearch(search, [a.name, a.brand, a.model]));
+  if (found.length === 0) return createNoResults('No appliances match your search.');
+
   const grid = el('section', 'appliance-grid');
   grid.setAttribute('aria-label', 'Registered appliances');
-  appliances.forEach((appliance) => grid.append(buildCard(appliance)));
+  found.forEach((appliance) => grid.append(buildCard(appliance)));
   return grid;
 }
 

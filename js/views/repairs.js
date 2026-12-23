@@ -18,7 +18,11 @@ import {
   hasChanges,
   confirmDiscard,
   fillApplianceSelect,
+  createSearchInput,
+  createApplianceFilter,
+  createNoResults,
 } from '../form-helpers.js';
+import { matchesSearch, ofAppliance } from '../filters.js';
 import { openConfirmDialog } from '../dialog.js';
 import { el, formatDate, formatMoney, centsToInputText } from '../utils.js';
 
@@ -28,6 +32,8 @@ let editingId = null; // id of the repair being edited, or null when adding a ne
 let formOpen = false;
 let formNode = null; // the open form, kept so a redraw does not wipe what was typed
 let message = null; // { type: 'success' | 'error', text }
+let filterId = ''; // show only this appliance's repairs; empty shows all
+let search = '';
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -43,6 +49,8 @@ export function render(container) {
   editingId = null;
   formOpen = false;
   message = null;
+  filterId = '';
+  search = '';
   draw();
 }
 
@@ -58,10 +66,37 @@ function draw() {
     parts.push(buildNoAppliancesCard());
   } else {
     if (formOpen) parts.push(currentForm());
-    parts.push(...buildList());
+    // Typing in the search box redraws only the results, so the box keeps focus.
+    const results = el('div', 'results');
+    const showResults = () => results.replaceChildren(...buildList());
+    showResults();
+    if (getRepairs().length > 0) parts.push(buildFilters(showResults));
+    parts.push(results);
   }
 
   pageContainer.replaceChildren(...parts);
+}
+
+function buildFilters(onChange) {
+  const input = createSearchInput(search);
+  input.addEventListener('input', () => {
+    search = input.value;
+    onChange();
+  });
+
+  const select = createApplianceFilter(getAppliances(), filterId);
+  filterId = select.value; // the chosen appliance may have been deleted
+  select.addEventListener('change', () => {
+    filterId = select.value;
+    onChange();
+  });
+
+  const bar = el('div', 'filter-bar');
+  bar.append(
+    createField('repair-search', 'Search problem and notes', input),
+    createField('repair-filter', 'Show appliance', select)
+  );
+  return bar;
 }
 
 function currentForm() {
@@ -268,6 +303,8 @@ function buildForm() {
 
     editingId = null;
     formOpen = false;
+    filterId = ''; // so the saved record is not hidden by a filter or search
+    search = '';
     draw();
     focusElement('#add-repair-button');
   });
@@ -301,13 +338,19 @@ function buildList() {
     return [card];
   }
 
+  const shown = ofAppliance(repairs, filterId).filter((repair) =>
+    matchesSearch(search, [repair.problem, repair.troubleshooting])
+  );
+  if (shown.length === 0) return [createNoResults('No repairs match your search.')];
+
   const applianceNames = new Map(getAppliances().map((a) => [a.id, a.name]));
 
   const list = el('section', 'repair-list');
   list.setAttribute('aria-label', 'Recorded repairs');
-  repairs.forEach((repair) => list.append(buildRepair(repair, applianceNames)));
+  shown.forEach((repair) => list.append(buildRepair(repair, applianceNames)));
 
-  return [buildSummary(repairs), list];
+  // The count and total cost describe what is shown.
+  return [buildSummary(shown), list];
 }
 
 function buildStat(label, value) {

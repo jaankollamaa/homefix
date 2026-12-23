@@ -62,14 +62,39 @@ export function readDateInput(input) {
 
 // Fills (or refills) an appliance dropdown, sorted by name. The current choice
 // stays selected if that appliance still exists.
-export function fillApplianceSelect(select, appliances) {
+export function fillApplianceSelect(select, appliances, emptyText = 'Select an appliance') {
   const chosen = select.value;
   const sorted = [...appliances].sort((a, b) => a.name.localeCompare(b.name));
   select.replaceChildren(
-    new Option('Select an appliance', ''),
+    new Option(emptyText, ''),
     ...sorted.map((appliance) => new Option(applianceLabel(appliance), appliance.id))
   );
   select.value = sorted.some((appliance) => appliance.id === chosen) ? chosen : '';
+}
+
+// ---------- Search and filters ----------
+
+export function createSearchInput(value) {
+  const input = el('input');
+  input.type = 'search';
+  input.value = value;
+  input.autocomplete = 'off';
+  return input;
+}
+
+export function createApplianceFilter(appliances, chosenId) {
+  const select = el('select');
+  fillApplianceSelect(select, appliances, 'All appliances');
+  select.value = appliances.some((appliance) => appliance.id === chosenId) ? chosenId : '';
+  return select;
+}
+
+export function createNoResults(text) {
+  const card = el('section', 'card');
+  const message = el('p', 'empty-state', text);
+  message.setAttribute('role', 'status');
+  card.append(message);
+  return card;
 }
 
 // ---------- Unsaved changes ----------

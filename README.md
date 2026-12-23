@@ -65,6 +65,7 @@ Each appliance also has its own history page, showing its details, tasks, repair
 - A list of what needs attention and the 5 latest repairs and completed tasks.
 
 ### 4.5 Usability and Data Safety
+- Search appliances and repairs, and filter tasks and repairs by appliance.
 - Export all data to a file from the dashboard, and import it again.
 - Light and dark theme, and a layout for both desktop and mobile screens.
 - Asks before discarding changes when you open another record in a half-filled form.

@@ -392,3 +392,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 102 tests passed. In the browser, completed, reopened and completed a repeating task again, which left two tasks. Checked the form on a mobile-sized screen.
 **What I learned:** Adding months to a date needs a rule for short months and leap years.
 **Next:** Search and filters (#14).
+
+## 2026-12-23 – Search and filters
+**Phase:** After the plan – Future improvements (#14)
+**What I did:**
+- Added a search box to My Appliances and Repair History.
+- Added an appliance filter to Maintenance and Repair History.
+**Files changed:** js/filters.js (new), js/form-helpers.js, js/views/appliances.js, js/views/maintenance.js, js/views/repairs.js, css/styles.css, tests.html, README.md, logs.md
+**Decisions and why:** The repair count and total cost follow the filter, so they describe what is on screen. Saving a record clears the search, so the new record is never hidden.
+**Problems and fixes:** None.
+**Tested:** All 104 tests passed. In the browser, searched and filtered all three pages, including searches with no results, and checked a mobile-sized screen.
+**What I learned:** Redrawing only the results keeps the cursor in the search box while typing.
+**Next:** Warranty reminders (#15).

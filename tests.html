@@ -62,7 +62,7 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store, dashboard, storage, checks, forms, history, backup;
+    let validation, utils, status, store, dashboard, storage, checks, forms, history, backup, filters;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
@@ -74,6 +74,7 @@
       forms = await import('./js/form-helpers.js');
       history = await import('./js/history.js');
       backup = await import('./js/backup.js');
+      filters = await import('./js/filters.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -692,6 +693,22 @@
         expectEqual(store.setTaskCompleted('t1', '2026-06-25'), null);
         expectEqual(store.getTasks().length, 1);
       });
+    });
+
+    // ---------------------------------------------------------
+    group('Search and filters');
+
+    test('a search ignores capitals and needs every word', () => {
+      const texts = ['Dishwasher', 'Bosch', ''];
+      expectEqual(
+        ['', '  ', 'BOSCH', 'dish bos', 'bosch oven'].map((q) => filters.matchesSearch(q, texts)),
+        [true, true, true, true, false]
+      );
+    });
+    test('records are filtered by appliance, or all are kept', () => {
+      const records = [{ applianceId: 'a1' }, { applianceId: 'a2' }];
+      expectEqual(filters.ofAppliance(records, 'a2'), [{ applianceId: 'a2' }]);
+      expectEqual(filters.ofAppliance(records, ''), records);
     });
 
     // ---------------------------------------------------------

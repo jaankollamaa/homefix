@@ -20,7 +20,10 @@ import {
   hasChanges,
   confirmDiscard,
   fillApplianceSelect,
+  createApplianceFilter,
+  createNoResults,
 } from '../form-helpers.js';
+import { ofAppliance } from '../filters.js';
 import { openConfirmDialog } from '../dialog.js';
 import { el, getTodayString, formatDate } from '../utils.js';
 
@@ -30,6 +33,7 @@ let editingId = null; // id of the task being edited, or null when adding a new 
 let formOpen = false;
 let formNode = null; // the open form, kept so a redraw does not wipe what was typed
 let message = null; // { type: 'success' | 'error', text }
+let filterId = ''; // show only this appliance's tasks; empty shows all
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -53,6 +57,7 @@ export function render(container) {
   editingId = null;
   formOpen = false;
   message = null;
+  filterId = '';
   draw();
 }
 
@@ -68,10 +73,27 @@ function draw() {
     parts.push(buildNoAppliancesCard());
   } else {
     if (formOpen) parts.push(currentForm());
-    parts.push(...buildList());
+    const results = el('div', 'results');
+    const showResults = () => results.replaceChildren(...buildList());
+    showResults();
+    if (getTasks().length > 0) parts.push(buildFilter(showResults));
+    parts.push(results);
   }
 
   pageContainer.replaceChildren(...parts);
+}
+
+function buildFilter(onChange) {
+  const select = createApplianceFilter(getAppliances(), filterId);
+  filterId = select.value; // the chosen appliance may have been deleted
+  select.addEventListener('change', () => {
+    filterId = select.value;
+    onChange();
+  });
+
+  const bar = el('div', 'filter-bar');
+  bar.append(createField('task-filter', 'Show appliance', select));
+  return bar;
 }
 
 function currentForm() {
@@ -279,6 +301,7 @@ function buildForm() {
 
     editingId = null;
     formOpen = false;
+    filterId = ''; // so the saved record is not hidden by the filter
     draw();
     focusElement('#add-task-button');
   });
@@ -304,8 +327,11 @@ function buildList() {
     return [card];
   }
 
+  const shown = ofAppliance(tasks, filterId);
+  if (shown.length === 0) return [createNoResults('No tasks for this appliance.')];
+
   const today = getTodayString(); // calculated on every redraw, so statuses are never stale
-  const groups = groupTasksByStatus(tasks, today);
+  const groups = groupTasksByStatus(shown, today);
   const applianceNames = new Map(getAppliances().map((a) => [a.id, a.name]));
 
   return GROUP_ORDER.filter((status) => groups[status].length > 0).map((status) =>
