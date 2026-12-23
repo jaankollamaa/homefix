@@ -416,3 +416,14 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 107 tests passed. In the browser, checked an ending, an expired and a missing date, entered a wrong date, and checked a mobile-sized screen.
 **What I learned:** A new field must stay optional so that older saved records keep working.
 **Next:** Share the form handling between pages (#16).
+
+## 2026-12-23 – Shared form handling
+**Phase:** After the plan – Future improvements (#16)
+**What I did:**
+- Moved opening, keeping, closing and saving the forms into one file that all three pages use.
+**Files changed:** js/form-controller.js (new), js/views/appliances.js, js/views/maintenance.js, js/views/repairs.js, logs.md
+**Decisions and why:** Each page still builds its own form, because the fields differ. Only the behaviour that was the same is shared, so a fix now has to be made once.
+**Problems and fixes:** None in the app.
+**Tested:** All 107 tests passed. In the browser, on all three pages: switching records, keeping and discarding typed input, cancelling, adding, editing, deleting and saving a record that had been removed.
+**What I learned:** Code that is nearly identical in several places can take the differences as settings.
+**Next:** Run the tests automatically on every push (#17).

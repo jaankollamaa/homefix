@@ -14,26 +14,37 @@ import {
   createMessage,
   clearErrors,
   showErrors,
-  rememberValues,
-  hasChanges,
-  confirmDiscard,
   fillApplianceSelect,
   createSearchInput,
   createApplianceFilter,
   createNoResults,
 } from '../form-helpers.js';
 import { matchesSearch, ofAppliance } from '../filters.js';
+import { createFormController } from '../form-controller.js';
 import { openConfirmDialog } from '../dialog.js';
 import { el, formatDate, formatMoney, centsToInputText } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
-let editingId = null; // id of the repair being edited, or null when adding a new one
-let formOpen = false;
-let formNode = null; // the open form, kept so a redraw does not wipe what was typed
-let message = null; // { type: 'success' | 'error', text }
 let filterId = ''; // show only this appliance's repairs; empty shows all
 let search = '';
+
+const editor = createFormController({
+  noun: 'repair',
+  getRecords: getRepairs,
+  getName: (record) => record.problem,
+  firstField: '#repair-appliance',
+  addButton: '#add-repair-button',
+  container: () => pageContainer,
+  draw: () => draw(),
+  buildForm: (existing) => buildForm(existing),
+  // Appliances may have been added or removed in another tab since.
+  refreshForm: (form) => fillApplianceSelect(form.querySelector('#repair-appliance'), getAppliances()),
+  onSaved: () => {
+    filterId = ''; // so the saved record is not hidden by a filter or search
+    search = '';
+  },
+});
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -46,9 +57,7 @@ const FIELD_IDS = {
 
 export function render(container) {
   pageContainer = container;
-  editingId = null;
-  formOpen = false;
-  message = null;
+  editor.reset();
   filterId = '';
   search = '';
   draw();
@@ -59,13 +68,12 @@ function draw() {
   const hasAppliances = getAppliances().length > 0;
   const parts = [buildHeader(hasAppliances)];
 
-  if (message) parts.push(createMessage(message));
-  if (!formOpen) formNode = null;
+  if (editor.message) parts.push(createMessage(editor.message));
 
   if (!hasAppliances) {
     parts.push(buildNoAppliancesCard());
   } else {
-    if (formOpen) parts.push(currentForm());
+    if (editor.isOpen) parts.push(editor.form());
     // Typing in the search box redraws only the results, so the box keeps focus.
     const results = el('div', 'results');
     const showResults = () => results.replaceChildren(...buildList());
@@ -99,62 +107,6 @@ function buildFilters(onChange) {
   return bar;
 }
 
-function currentForm() {
-  if (!formNode) {
-    formNode = buildForm();
-    rememberValues(formNode);
-  } else {
-    // Appliances may have been added or removed in another tab since.
-    fillApplianceSelect(formNode.querySelector('#repair-appliance'), getAppliances());
-  }
-  return formNode;
-}
-
-function focusElement(selector) {
-  const node = pageContainer.querySelector(selector);
-  if (node) node.focus();
-}
-
-function openForm(id = null) {
-  // Another tab may have deleted the record since this page was drawn.
-  if (id !== null && !getRepairs().some((record) => record.id === id)) {
-    message = { type: 'error', text: 'That repair no longer exists.' };
-    draw();
-    return;
-  }
-
-  if (formOpen) {
-    // Already editing this record: keep what has been typed.
-    if (id === editingId) {
-      focusElement('#repair-appliance');
-      return;
-    }
-    if (hasChanges(formNode)) {
-      const open = getRepairs().find((record) => record.id === editingId);
-      confirmDiscard(pageContainer, open?.problem ?? 'New repair', () => showForm(id));
-      return;
-    }
-  }
-
-  showForm(id);
-}
-
-function showForm(id) {
-  editingId = id;
-  formOpen = true;
-  formNode = null; // build a fresh form
-  message = null;
-  draw();
-  focusElement('#repair-appliance');
-}
-
-function closeForm() {
-  editingId = null;
-  formOpen = false;
-  draw();
-  focusElement('#add-repair-button');
-}
-
 // ---------- Header ----------
 
 function buildHeader(hasAppliances) {
@@ -170,11 +122,11 @@ function buildHeader(hasAppliances) {
   // Without appliances there is nothing to attach a repair to. While a form is
   // open the button is hidden: clicking it would rebuild the form and wipe
   // whatever has been typed so far.
-  if (hasAppliances && !formOpen) {
+  if (hasAppliances && !editor.isOpen) {
     const addButton = el('button', 'btn btn-primary', 'Add repair');
     addButton.type = 'button';
     addButton.id = 'add-repair-button';
-    addButton.addEventListener('click', () => openForm());
+    addButton.addEventListener('click', () => editor.open());
     header.append(addButton);
   }
 
@@ -199,10 +151,8 @@ function buildNoAppliancesCard() {
 
 // ---------- Form ----------
 
-function buildForm() {
-  // When adding, editingId is null and nothing matches, so "existing" is null.
-  const existing = getRepairs().find((repair) => repair.id === editingId) ?? null;
-
+// "existing" is the record being edited, or null when adding a new one.
+function buildForm(existing) {
   const form = el('form', 'card form-card');
   form.noValidate = true; // we show our own, clearer error messages
   form.setAttribute('aria-labelledby', 'repair-form-title');
@@ -260,7 +210,7 @@ function buildForm() {
   saveButton.type = 'submit';
   const cancelButton = el('button', 'btn btn-secondary', 'Cancel');
   cancelButton.type = 'button';
-  cancelButton.addEventListener('click', closeForm);
+  cancelButton.addEventListener('click', editor.close);
   actions.append(saveButton, cancelButton);
 
   form.append(heading, grid, hint, formError, actions);
@@ -286,27 +236,14 @@ function buildForm() {
       return;
     }
 
-    try {
+    editor.save(formError, () => {
       if (existing) {
         updateRepair(existing.id, result.values);
-        message = { type: 'success', text: `Updated “${result.values.problem}”.` };
-      } else {
-        addRepair(result.values);
-        message = { type: 'success', text: `Recorded “${result.values.problem}”.` };
+        return `Updated “${result.values.problem}”.`;
       }
-    } catch (error) {
-      // Keep the form open (and the typed input) so nothing is lost.
-      formError.textContent = error.message;
-      formError.hidden = false;
-      return;
-    }
-
-    editingId = null;
-    formOpen = false;
-    filterId = ''; // so the saved record is not hidden by a filter or search
-    search = '';
-    draw();
-    focusElement('#add-repair-button');
+      addRepair(result.values);
+      return `Recorded “${result.values.problem}”.`;
+    });
   });
 
   return form;
@@ -397,7 +334,7 @@ function buildRepair(repair, applianceNames) {
   const editButton = el('button', 'btn btn-secondary', 'Edit');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Edit ${repair.problem}`);
-  editButton.addEventListener('click', () => openForm(repair.id));
+  editButton.addEventListener('click', () => editor.open(repair.id));
 
   const deleteButton = el('button', 'btn btn-outline-danger', 'Delete');
   deleteButton.type = 'button';
@@ -422,16 +359,13 @@ function openDeleteDialog(repair) {
     onConfirm: () => {
       try {
         deleteRepair(repair.id);
-        message = { type: 'success', text: `Deleted “${repair.problem}”.` };
-        if (editingId === repair.id) {
-          editingId = null;
-          formOpen = false;
-        }
+        editor.say('success', `Deleted “${repair.problem}”.`);
+        editor.closeIfEditing(repair.id);
       } catch (error) {
-        message = { type: 'error', text: error.message };
+        editor.say('error', error.message);
       }
       draw();
-      focusElement('#add-repair-button');
+      editor.focusAddButton();
     },
   });
 }

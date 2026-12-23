@@ -16,24 +16,34 @@ import {
   createMessage,
   clearErrors,
   showErrors,
-  rememberValues,
-  hasChanges,
-  confirmDiscard,
   fillApplianceSelect,
   createApplianceFilter,
   createNoResults,
 } from '../form-helpers.js';
 import { ofAppliance } from '../filters.js';
+import { createFormController } from '../form-controller.js';
 import { openConfirmDialog } from '../dialog.js';
 import { el, getTodayString, formatDate } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
-let editingId = null; // id of the task being edited, or null when adding a new one
-let formOpen = false;
-let formNode = null; // the open form, kept so a redraw does not wipe what was typed
-let message = null; // { type: 'success' | 'error', text }
 let filterId = ''; // show only this appliance's tasks; empty shows all
+
+const editor = createFormController({
+  noun: 'task',
+  getRecords: getTasks,
+  getName: (record) => record.title,
+  firstField: '#task-appliance',
+  addButton: '#add-task-button',
+  container: () => pageContainer,
+  draw: () => draw(),
+  buildForm: (existing) => buildForm(existing),
+  // Appliances may have been added or removed in another tab since.
+  refreshForm: (form) => fillApplianceSelect(form.querySelector('#task-appliance'), getAppliances()),
+  onSaved: () => {
+    filterId = ''; // so the saved record is not hidden by the filter
+  },
+});
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -54,9 +64,7 @@ const GROUP_TITLES = {
 
 export function render(container) {
   pageContainer = container;
-  editingId = null;
-  formOpen = false;
-  message = null;
+  editor.reset();
   filterId = '';
   draw();
 }
@@ -66,13 +74,12 @@ function draw() {
   const hasAppliances = getAppliances().length > 0;
   const parts = [buildHeader(hasAppliances)];
 
-  if (message) parts.push(createMessage(message));
-  if (!formOpen) formNode = null;
+  if (editor.message) parts.push(createMessage(editor.message));
 
   if (!hasAppliances) {
     parts.push(buildNoAppliancesCard());
   } else {
-    if (formOpen) parts.push(currentForm());
+    if (editor.isOpen) parts.push(editor.form());
     const results = el('div', 'results');
     const showResults = () => results.replaceChildren(...buildList());
     showResults();
@@ -96,62 +103,6 @@ function buildFilter(onChange) {
   return bar;
 }
 
-function currentForm() {
-  if (!formNode) {
-    formNode = buildForm();
-    rememberValues(formNode);
-  } else {
-    // Appliances may have been added or removed in another tab since.
-    fillApplianceSelect(formNode.querySelector('#task-appliance'), getAppliances());
-  }
-  return formNode;
-}
-
-function focusElement(selector) {
-  const node = pageContainer.querySelector(selector);
-  if (node) node.focus();
-}
-
-function openForm(id = null) {
-  // Another tab may have deleted the record since this page was drawn.
-  if (id !== null && !getTasks().some((record) => record.id === id)) {
-    message = { type: 'error', text: 'That task no longer exists.' };
-    draw();
-    return;
-  }
-
-  if (formOpen) {
-    // Already editing this record: keep what has been typed.
-    if (id === editingId) {
-      focusElement('#task-appliance');
-      return;
-    }
-    if (hasChanges(formNode)) {
-      const open = getTasks().find((record) => record.id === editingId);
-      confirmDiscard(pageContainer, open?.title ?? 'New task', () => showForm(id));
-      return;
-    }
-  }
-
-  showForm(id);
-}
-
-function showForm(id) {
-  editingId = id;
-  formOpen = true;
-  formNode = null; // build a fresh form
-  message = null;
-  draw();
-  focusElement('#task-appliance');
-}
-
-function closeForm() {
-  editingId = null;
-  formOpen = false;
-  draw();
-  focusElement('#add-task-button');
-}
-
 // ---------- Header ----------
 
 function buildHeader(hasAppliances) {
@@ -167,11 +118,11 @@ function buildHeader(hasAppliances) {
   // Without appliances there is nothing to attach a task to. While a form is
   // open the button is hidden: clicking it would rebuild the form and wipe
   // whatever has been typed so far.
-  if (hasAppliances && !formOpen) {
+  if (hasAppliances && !editor.isOpen) {
     const addButton = el('button', 'btn btn-primary', 'Add task');
     addButton.type = 'button';
     addButton.id = 'add-task-button';
-    addButton.addEventListener('click', () => openForm());
+    addButton.addEventListener('click', () => editor.open());
     header.append(addButton);
   }
 
@@ -196,10 +147,8 @@ function buildNoAppliancesCard() {
 
 // ---------- Form ----------
 
-function buildForm() {
-  // When adding, editingId is null and nothing matches, so "existing" is null.
-  const existing = getTasks().find((task) => task.id === editingId) ?? null;
-
+// "existing" is the record being edited, or null when adding a new one.
+function buildForm(existing) {
   const form = el('form', 'card form-card');
   form.noValidate = true; // we show our own, clearer error messages
   form.setAttribute('aria-labelledby', 'task-form-title');
@@ -258,7 +207,7 @@ function buildForm() {
   saveButton.type = 'submit';
   const cancelButton = el('button', 'btn btn-secondary', 'Cancel');
   cancelButton.type = 'button';
-  cancelButton.addEventListener('click', closeForm);
+  cancelButton.addEventListener('click', editor.close);
   actions.append(saveButton, cancelButton);
 
   form.append(heading, grid, hint, formError, actions);
@@ -284,26 +233,14 @@ function buildForm() {
       return;
     }
 
-    try {
+    editor.save(formError, () => {
       if (existing) {
         updateTask(existing.id, result.values);
-        message = { type: 'success', text: `Updated “${result.values.title}”.` };
-      } else {
-        addTask(result.values);
-        message = { type: 'success', text: `Added “${result.values.title}”.` };
+        return `Updated “${result.values.title}”.`;
       }
-    } catch (error) {
-      // Keep the form open (and the typed input) so nothing is lost.
-      formError.textContent = error.message;
-      formError.hidden = false;
-      return;
-    }
-
-    editingId = null;
-    formOpen = false;
-    filterId = ''; // so the saved record is not hidden by the filter
-    draw();
-    focusElement('#add-task-button');
+      addTask(result.values);
+      return `Added “${result.values.title}”.`;
+    });
   });
 
   return form;
@@ -395,7 +332,7 @@ function buildTask(task, status, today, applianceNames) {
   const editButton = el('button', 'btn btn-secondary', 'Edit');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Edit ${task.title}`);
-  editButton.addEventListener('click', () => openForm(task.id));
+  editButton.addEventListener('click', () => editor.open(task.id));
 
   const deleteButton = el('button', 'btn btn-outline-danger', 'Delete');
   deleteButton.type = 'button';
@@ -414,19 +351,15 @@ function changeCompletion(task, completedAt, successText) {
   try {
     const next = setTaskCompleted(task.id, completedAt);
     const scheduled = next ? ` The next one is due ${formatDate(next.dueDate)}.` : '';
-    message = { type: 'success', text: successText + scheduled };
+    editor.say('success', successText + scheduled);
   } catch (error) {
-    message = { type: 'error', text: error.message };
+    editor.say('error', error.message);
   }
 
-  // An open edit form for this task would now show outdated data.
-  if (editingId === task.id) {
-    editingId = null;
-    formOpen = false;
-  }
+  editor.closeIfEditing(task.id);
 
   draw();
-  focusElement('#add-task-button');
+  editor.focusAddButton();
 }
 
 function openDeleteDialog(task) {
@@ -442,16 +375,13 @@ function openDeleteDialog(task) {
     onConfirm: () => {
       try {
         deleteTask(task.id);
-        message = { type: 'success', text: `Deleted “${task.title}”.` };
-        if (editingId === task.id) {
-          editingId = null;
-          formOpen = false;
-        }
+        editor.say('success', `Deleted “${task.title}”.`);
+        editor.closeIfEditing(task.id);
       } catch (error) {
-        message = { type: 'error', text: error.message };
+        editor.say('error', error.message);
       }
       draw();
-      focusElement('#add-task-button');
+      editor.focusAddButton();
     },
   });
 }

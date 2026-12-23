@@ -16,22 +16,30 @@ import {
   createMessage,
   clearErrors,
   showErrors,
-  rememberValues,
-  hasChanges,
-  confirmDiscard,
   createSearchInput,
   createNoResults,
 } from '../form-helpers.js';
 import { matchesSearch } from '../filters.js';
+import { createFormController } from '../form-controller.js';
 import { openConfirmDialog } from '../dialog.js';
 
 // ---------- View state ----------
 let pageContainer = null;
-let editingId = null; // id of the appliance being edited, or null when adding a new one
-let formOpen = false;
-let formNode = null; // the open form, kept so a redraw does not wipe what was typed
-let message = null; // { type: 'success' | 'error', text } shown above the list
 let search = '';
+
+const editor = createFormController({
+  noun: 'appliance',
+  getRecords: getAppliances,
+  getName: (record) => record.name,
+  firstField: '#appliance-name',
+  addButton: '#add-appliance-button',
+  container: () => pageContainer,
+  draw: () => draw(),
+  buildForm: (existing) => buildForm(existing),
+  onSaved: () => {
+    search = ''; // so the saved record is not hidden by an earlier search
+  },
+});
 
 // Maps validation error names to form field ids.
 const FIELD_IDS = {
@@ -45,9 +53,7 @@ const FIELD_IDS = {
 
 export function render(container) {
   pageContainer = container;
-  editingId = null;
-  formOpen = false;
-  message = null;
+  editor.reset();
   search = '';
   draw();
 }
@@ -55,9 +61,8 @@ export function render(container) {
 // Rebuilds the whole page from the current data and state.
 function draw() {
   const parts = [buildHeader()];
-  if (message) parts.push(createMessage(message));
-  if (!formOpen) formNode = null;
-  if (formOpen) parts.push(currentForm());
+  if (editor.message) parts.push(createMessage(editor.message));
+  if (editor.isOpen) parts.push(editor.form());
 
   // Typing in the search box redraws only the results, so the box keeps focus.
   const results = el('div', 'results');
@@ -81,59 +86,6 @@ function buildSearch(onChange) {
   return bar;
 }
 
-function currentForm() {
-  if (!formNode) {
-    formNode = buildForm();
-    rememberValues(formNode);
-  }
-  return formNode;
-}
-
-function focusElement(selector) {
-  const node = pageContainer.querySelector(selector);
-  if (node) node.focus();
-}
-
-function openForm(id = null) {
-  // Another tab may have deleted the record since this page was drawn.
-  if (id !== null && !getAppliances().some((record) => record.id === id)) {
-    message = { type: 'error', text: 'That appliance no longer exists.' };
-    draw();
-    return;
-  }
-
-  if (formOpen) {
-    // Already editing this record: keep what has been typed.
-    if (id === editingId) {
-      focusElement('#appliance-name');
-      return;
-    }
-    if (hasChanges(formNode)) {
-      const open = getAppliances().find((record) => record.id === editingId);
-      confirmDiscard(pageContainer, open?.name ?? 'New appliance', () => showForm(id));
-      return;
-    }
-  }
-
-  showForm(id);
-}
-
-function showForm(id) {
-  editingId = id;
-  formOpen = true;
-  formNode = null; // build a fresh form
-  message = null;
-  draw();
-  focusElement('#appliance-name');
-}
-
-function closeForm() {
-  editingId = null;
-  formOpen = false;
-  draw();
-  focusElement('#add-appliance-button');
-}
-
 // ---------- Header ----------
 
 function buildHeader() {
@@ -148,11 +100,11 @@ function buildHeader() {
 
   // While a form is open the button is hidden: clicking it would rebuild the
   // form and wipe whatever has been typed so far.
-  if (!formOpen) {
+  if (!editor.isOpen) {
     const addButton = el('button', 'btn btn-primary', 'Add appliance');
     addButton.type = 'button';
     addButton.id = 'add-appliance-button';
-    addButton.addEventListener('click', () => openForm());
+    addButton.addEventListener('click', () => editor.open());
     header.append(addButton);
   }
 
@@ -175,10 +127,8 @@ function readCategory(select, customInput) {
   return customInput.value.trim() || 'Other';
 }
 
-function buildForm() {
-  // When adding, editingId is null and nothing matches, so "existing" is null.
-  const existing = getAppliances().find((a) => a.id === editingId) ?? null;
-
+// "existing" is the record being edited, or null when adding a new one.
+function buildForm(existing) {
   const form = el('form', 'card form-card');
   form.noValidate = true; // we show our own, clearer error messages
   form.setAttribute('aria-labelledby', 'form-title');
@@ -243,7 +193,7 @@ function buildForm() {
   saveButton.type = 'submit';
   const cancelButton = el('button', 'btn btn-secondary', 'Cancel');
   cancelButton.type = 'button';
-  cancelButton.addEventListener('click', closeForm);
+  cancelButton.addEventListener('click', editor.close);
   actions.append(saveButton, cancelButton);
 
   form.append(title, grid, hint, formError, actions);
@@ -267,26 +217,14 @@ function buildForm() {
       return;
     }
 
-    try {
+    editor.save(formError, () => {
       if (existing) {
         updateAppliance(existing.id, result.values);
-        message = { type: 'success', text: `Updated “${result.values.name}”.` };
-      } else {
-        addAppliance(result.values);
-        message = { type: 'success', text: `Added “${result.values.name}”.` };
+        return `Updated “${result.values.name}”.`;
       }
-    } catch (error) {
-      // Keep the form open (and the typed input) so nothing is lost.
-      formError.textContent = error.message;
-      formError.hidden = false;
-      return;
-    }
-
-    editingId = null;
-    formOpen = false;
-    search = ''; // so the saved record is not hidden by an earlier search
-    draw();
-    focusElement('#add-appliance-button');
+      addAppliance(result.values);
+      return `Added “${result.values.name}”.`;
+    });
   });
 
   return form;
@@ -363,7 +301,7 @@ function buildCard(appliance) {
   const editButton = el('button', 'btn btn-secondary', 'Edit');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Edit ${appliance.name}`);
-  editButton.addEventListener('click', () => openForm(appliance.id));
+  editButton.addEventListener('click', () => editor.open(appliance.id));
 
   const deleteButton = el('button', 'btn btn-outline-danger', 'Delete');
   deleteButton.type = 'button';
@@ -389,16 +327,13 @@ function openDeleteDialog(appliance) {
     onConfirm: () => {
       try {
         deleteAppliance(appliance.id);
-        message = { type: 'success', text: `Deleted “${appliance.name}”.` };
-        if (editingId === appliance.id) {
-          editingId = null;
-          formOpen = false;
-        }
+        editor.say('success', `Deleted “${appliance.name}”.`);
+        editor.closeIfEditing(appliance.id);
       } catch (error) {
-        message = { type: 'error', text: error.message };
+        editor.say('error', error.message);
       }
       draw();
-      focusElement('#add-appliance-button');
+      editor.focusAddButton();
     },
   });
 }
