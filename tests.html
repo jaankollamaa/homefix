@@ -567,6 +567,29 @@
     });
 
     // ---------------------------------------------------------
+    group('Appliance dropdown');
+
+    const oneOven = [{ id: 'a1', name: 'Oven' }];
+    const withKettle = [...oneOven, { id: 'a2', name: 'Kettle' }];
+    const choices = (select) => [...select.options].map((o) => o.textContent);
+
+    test('refilling adds new appliances, sorted, and keeps the choice', () => {
+      const select = document.createElement('select');
+      forms.fillApplianceSelect(select, oneOven);
+      select.value = 'a1';
+      forms.fillApplianceSelect(select, withKettle);
+      expectEqual(choices(select), ['Select an appliance', 'Kettle', 'Oven']);
+      expectEqual(select.value, 'a1');
+    });
+    test('a chosen appliance that is gone is no longer selected', () => {
+      const select = document.createElement('select');
+      forms.fillApplianceSelect(select, withKettle);
+      select.value = 'a2';
+      forms.fillApplianceSelect(select, oneOven);
+      expectEqual(select.value, '');
+    });
+
+    // ---------------------------------------------------------
     summary.textContent = `${passed} passed, ${failed} failed`;
     summary.className = failed === 0 ? 'all-pass' : 'has-fail';
   </script>

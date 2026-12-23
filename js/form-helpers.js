@@ -1,6 +1,6 @@
 // Small pieces shared by the appliance, maintenance and repair forms and pages.
 
-import { el, formatDate } from './utils.js';
+import { el, formatDate, applianceLabel } from './utils.js';
 import { openConfirmDialog } from './dialog.js';
 
 // A label, an input and a hidden error line, grouped together.
@@ -58,6 +58,18 @@ export function readDateInput(input) {
 
   const [, day, month, year] = match;
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
+
+// Fills (or refills) an appliance dropdown, sorted by name. The current choice
+// stays selected if that appliance still exists.
+export function fillApplianceSelect(select, appliances) {
+  const chosen = select.value;
+  const sorted = [...appliances].sort((a, b) => a.name.localeCompare(b.name));
+  select.replaceChildren(
+    new Option('Select an appliance', ''),
+    ...sorted.map((appliance) => new Option(applianceLabel(appliance), appliance.id))
+  );
+  select.value = sorted.some((appliance) => appliance.id === chosen) ? chosen : '';
 }
 
 // ---------- Unsaved changes ----------

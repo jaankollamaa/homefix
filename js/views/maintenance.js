@@ -19,9 +19,10 @@ import {
   rememberValues,
   hasChanges,
   confirmDiscard,
+  fillApplianceSelect,
 } from '../form-helpers.js';
 import { openConfirmDialog } from '../dialog.js';
-import { el, getTodayString, applianceLabel } from '../utils.js';
+import { el, getTodayString } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
@@ -76,6 +77,9 @@ function currentForm() {
   if (!formNode) {
     formNode = buildForm();
     rememberValues(formNode);
+  } else {
+    // Appliances may have been added or removed in another tab since.
+    fillApplianceSelect(formNode.querySelector('#task-appliance'), getAppliances());
   }
   return formNode;
 }
@@ -170,7 +174,6 @@ function buildNoAppliancesCard() {
 // ---------- Form ----------
 
 function buildForm() {
-  const appliances = [...getAppliances()].sort((a, b) => a.name.localeCompare(b.name));
   // When adding, editingId is null and nothing matches, so "existing" is null.
   const existing = getTasks().find((task) => task.id === editingId) ?? null;
 
@@ -183,10 +186,7 @@ function buildForm() {
 
   // Inputs
   const applianceSelect = el('select');
-  applianceSelect.append(new Option('Select an appliance', ''));
-  appliances.forEach((appliance) => {
-    applianceSelect.append(new Option(applianceLabel(appliance), appliance.id));
-  });
+  fillApplianceSelect(applianceSelect, getAppliances());
   applianceSelect.value = existing?.applianceId ?? '';
 
   const titleInput = createTextInput(existing?.title, 80);
@@ -249,7 +249,7 @@ function buildForm() {
     };
     if (completedInput) input.completedAt = readDateInput(completedInput);
 
-    const result = validateTask(input, appliances.map((appliance) => appliance.id));
+    const result = validateTask(input, getAppliances().map((appliance) => appliance.id));
 
     if (!result.isValid) {
       showErrors(form, result.errors, FIELD_IDS);

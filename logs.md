@@ -331,3 +331,15 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 89 tests pass. I checked the label, the warning and the delete confirmation in the browser.
 **What I learned:** A page shows a double space as one, so what the user sees can differ from what is saved.
 **Next:** The documentation and screenshots.
+
+## 2026-12-23 – Up-to-date appliance list in open forms
+**Phase:** 9 – Finalization (bug fix)
+**What I did:**
+- An open task or repair form now updates its appliance list when the page redraws, keeping what I typed and chose.
+- Added two tests. `tests.html` now has 91 tests.
+**Files changed:** js/form-helpers.js, js/views/maintenance.js, js/views/repairs.js, tests.html, logs.md
+**Decisions and why:** Only the dropdown is refilled, so the rest of the form is not rebuilt and nothing typed is lost. Saving checks against the current appliances.
+**Problems and fixes:** The list went stale because the open form is now reused between redraws.
+**Tested:** All 91 tests pass. I checked both forms in the browser by adding an appliance directly to storage, as another tab would.
+**What I learned:** Keeping an element between redraws means its contents must be refreshed by hand.
+**Next:** The documentation and screenshots.

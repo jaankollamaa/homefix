@@ -17,9 +17,10 @@ import {
   rememberValues,
   hasChanges,
   confirmDiscard,
+  fillApplianceSelect,
 } from '../form-helpers.js';
 import { openConfirmDialog } from '../dialog.js';
-import { el, formatDate, formatMoney, centsToInputText, applianceLabel } from '../utils.js';
+import { el, formatDate, formatMoney, centsToInputText } from '../utils.js';
 
 // ---------- View state ----------
 let pageContainer = null;
@@ -67,6 +68,9 @@ function currentForm() {
   if (!formNode) {
     formNode = buildForm();
     rememberValues(formNode);
+  } else {
+    // Appliances may have been added or removed in another tab since.
+    fillApplianceSelect(formNode.querySelector('#repair-appliance'), getAppliances());
   }
   return formNode;
 }
@@ -161,7 +165,6 @@ function buildNoAppliancesCard() {
 // ---------- Form ----------
 
 function buildForm() {
-  const appliances = [...getAppliances()].sort((a, b) => a.name.localeCompare(b.name));
   // When adding, editingId is null and nothing matches, so "existing" is null.
   const existing = getRepairs().find((repair) => repair.id === editingId) ?? null;
 
@@ -174,10 +177,7 @@ function buildForm() {
 
   // Inputs
   const applianceSelect = el('select');
-  applianceSelect.append(new Option('Select an appliance', ''));
-  appliances.forEach((appliance) => {
-    applianceSelect.append(new Option(applianceLabel(appliance), appliance.id));
-  });
+  fillApplianceSelect(applianceSelect, getAppliances());
   applianceSelect.value = existing?.applianceId ?? '';
 
   const problemInput = createTextInput(existing?.problem, 100);
@@ -243,7 +243,7 @@ function buildForm() {
         repairDate: readDateInput(dateInput),
         cost: costInput.value,
       },
-      appliances.map((appliance) => appliance.id)
+      getAppliances().map((appliance) => appliance.id)
     );
 
     if (!result.isValid) {
