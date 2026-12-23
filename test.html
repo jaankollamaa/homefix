@@ -62,13 +62,15 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status, store, dashboard;
+    let validation, utils, status, store, dashboard, storage, checks;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
       status = await import('./js/status.js');
       store = await import('./js/store.js');
       dashboard = await import('./js/dashboard-stats.js');
+      storage = await import('./js/storage.js');
+      checks = await import('./js/record-checks.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -248,7 +250,7 @@
     }
 
     const oven = { id: 'a1', name: 'Oven' };
-    const clean = { id: 't1', applianceId: 'a1', title: 'Clean', completedAt: null };
+    const clean = { id: 't1', applianceId: 'a1', title: 'Clean', dueDate: '2026-06-01', completedAt: null };
     const names = () => store.getAppliances().map((a) => a.name);
 
     test('adding keeps a record saved by another tab', () => {
@@ -324,6 +326,120 @@
       const items = getRecentActivity([], repairs);
       expectEqual(items.length, 5);
       expectEqual(items[0].date, '2026-06-07');
+    });
+
+    // ---------------------------------------------------------
+    group('Checking saved records');
+
+    const goodData = () => ({
+      version: 1,
+      appliances: [{ id: 'a1', name: 'Oven', category: '', brand: '', model: '', purchaseDate: '', createdAt: 'x' }],
+      tasks: [{ id: 't1', applianceId: 'a1', title: 'Clean', description: '', dueDate: '2026-06-01', completedAt: null, createdAt: 'x' }],
+      repairs: [{ id: 'r1', applianceId: 'a1', problem: 'Cold', troubleshooting: '', repairDate: '2026-06-01', cost: 0, createdAt: 'x' }],
+    });
+    // Runs the check on good data after "damage" has changed it.
+    const check = (damage) => {
+      const data = goodData();
+      damage(data);
+      return checks.checkData(data);
+    };
+
+    test('good data passes unchanged', () => {
+      expectEqual(check(() => {}), { data: goodData(), problems: { removed: 0, cleared: 0 } });
+    });
+    test('an appliance without a name is left out, with its task and repair', () => {
+      const { data, problems } = check((d) => { delete d.appliances[0].name; });
+      expectEqual([data.appliances, data.tasks, data.repairs], [[], [], []]);
+      expectEqual(problems.removed, 3);
+    });
+    test('a damaged purchase date is cleared and the appliance is kept', () => {
+      const { data, problems } = check((d) => { d.appliances[0].purchaseDate = '2026-02-30'; });
+      expectEqual(data.appliances[0].purchaseDate, '');
+      expectEqual(problems, { removed: 0, cleared: 1 });
+    });
+    test('a task with a bad due date is left out, and the rest stay', () => {
+      const { data } = check((d) => { d.tasks[0].dueDate = 'soon'; });
+      expectEqual([data.appliances.length, data.tasks.length, data.repairs.length], [1, 0, 1]);
+    });
+    test('a damaged completion date is cleared', () => {
+      const { data } = check((d) => { d.tasks[0].completedAt = 5; });
+      expectEqual(data.tasks[0].completedAt, null);
+    });
+    test('a repair without a problem text is left out', () => {
+      expectEqual(check((d) => { d.repairs[0].problem = ''; }).data.repairs, []);
+    });
+    test('a damaged cost is cleared and the repair is kept', () => {
+      const { data } = check((d) => { d.repairs[0].cost = '12'; });
+      expectEqual(data.repairs[0].cost, null);
+    });
+    test('a task and repair whose appliance is gone are left out', () => {
+      expectEqual(check((d) => { d.appliances = []; }).problems.removed, 2);
+    });
+    test('a missing optional value is not counted as damage', () => {
+      expectEqual(check((d) => { delete d.appliances[0].brand; }).problems, { removed: 0, cleared: 0 });
+    });
+    test('an entry that is not a record is left out', () => {
+      expectEqual(check((d) => { d.appliances.push(null, 'x'); }).problems.removed, 2);
+    });
+
+    // ---------------------------------------------------------
+    group('Storage: unreadable and blocked data');
+
+    // Runs "fn" with a pretend LocalStorage, so real saved data is never touched.
+    function withStorage(fake, fn) {
+      const real = Object.getOwnPropertyDescriptor(window, 'localStorage');
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: fake });
+      try {
+        fn();
+      } finally {
+        Object.defineProperty(window, 'localStorage', real);
+      }
+    }
+    const fakeStorage = (items) => ({
+      getItem: (key) => items.get(key) ?? null,
+      setItem: (key, value) => items.set(key, String(value)),
+    });
+    const BACKUP = 'homefix-data-corrupted-backup';
+
+    test('unreadable text loads as empty, is backed up and gives a warning', () => {
+      const items = new Map([['homefix-data', '{oops']]);
+      withStorage(fakeStorage(items), () => {
+        expectEqual(storage.loadData().appliances, []);
+        expectEqual(items.get(BACKUP), '{oops');
+        expectTrue(storage.getDataWarning().includes('could not be read'));
+      });
+    });
+    test('a later problem does not overwrite an earlier backup', () => {
+      const items = new Map([['homefix-data', 'first']]);
+      withStorage(fakeStorage(items), () => {
+        storage.loadData();
+        storage.loadData(); // reading twice must not make a second copy
+        items.set('homefix-data', 'second');
+        storage.loadData();
+        expectEqual([items.get(BACKUP), items.get(BACKUP + '-2'), items.has(BACKUP + '-3')], ['first', 'second', false]);
+      });
+    });
+    test('damaged data is not overwritten when it cannot be backed up', () => {
+      const items = new Map([['homefix-data', '{oops']]);
+      const full = {
+        getItem: (key) => items.get(key) ?? null,
+        setItem: (key, value) => {
+          if (key.startsWith(BACKUP)) throw new Error('full');
+          items.set(key, value);
+        },
+      };
+      withStorage(full, () => {
+        expectEqual(storage.saveData(goodData()), false);
+        expectEqual(items.get('homefix-data'), '{oops');
+      });
+    });
+    test('blocked storage loads as empty, cannot save and gives a warning', () => {
+      const blocked = () => { throw new Error('blocked'); };
+      withStorage({ getItem: blocked, setItem: blocked }, () => {
+        expectEqual(storage.loadData().appliances, []);
+        expectEqual(storage.saveData(goodData()), false);
+        expectTrue(storage.getDataWarning().includes('blocking storage'));
+      });
     });
 
     // ---------------------------------------------------------

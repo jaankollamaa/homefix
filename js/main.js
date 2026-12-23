@@ -4,6 +4,7 @@ import { render as renderMaintenance } from './views/maintenance.js';
 import { render as renderRepairs } from './views/repairs.js';
 import { render as renderDiary } from './views/diary.js';
 import { initThemeToggle } from './theme.js';
+import { getDataWarning } from './storage.js';
 
 // Each route has a page title and a function that draws its content.
 const routes = {
@@ -18,6 +19,7 @@ const DEFAULT_ROUTE = 'dashboard';
 
 const content = document.getElementById('content');
 const navLinks = document.querySelectorAll('.nav-link');
+const dataWarning = document.getElementById('data-warning');
 
 // Reads "#appliances" from the URL and returns "appliances".
 // Unknown or empty hashes fall back to the dashboard.
@@ -36,6 +38,13 @@ function highlightActiveLink(activeName) {
   });
 }
 
+// Shown above every page once a problem with the saved data has been found.
+function showDataWarning() {
+  const text = getDataWarning();
+  dataWarning.hidden = text === null;
+  dataWarning.textContent = text ?? '';
+}
+
 function showCurrentRoute() {
   const name = getRouteName();
   const route = routes[name];
@@ -45,6 +54,7 @@ function showCurrentRoute() {
 
   content.replaceChildren(); // clear the previous page
   route.render(content);
+  showDataWarning(); // drawing the page reads the data
 }
 
 window.addEventListener('hashchange', showCurrentRoute);

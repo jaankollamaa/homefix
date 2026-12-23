@@ -1,6 +1,8 @@
 // Storage layer: the only file that talks to LocalStorage.
 // It knows nothing about appliances, only how to load and save one data object.
 
+import { checkData } from './record-checks.js';
+
 const STORAGE_KEY = 'homefix-data';
 const BACKUP_KEY = 'homefix-data-corrupted-backup';
 const DATA_VERSION = 1;
@@ -19,42 +21,104 @@ function hasValidShape(data) {
   );
 }
 
-// If saved data cannot be read, keep a copy of it before the next save overwrites it.
-function backUpUnreadableData(rawText) {
-  if (rawText === null) return;
+// Turns the saved text into usable data.
+// "damaged" means something in the text would be lost if it were overwritten.
+function readText(rawText) {
   try {
-    localStorage.setItem(BACKUP_KEY, rawText);
+    const parsed = JSON.parse(rawText); // throws an error if the text is not valid JSON
+    if (hasValidShape(parsed)) {
+      const { data, problems } = checkData(parsed);
+      const damaged = problems.removed > 0 || problems.cleared > 0;
+      return { data, problems, damaged, readable: true };
+    }
   } catch {
-    // Nothing more we can do.
+    // Not valid JSON: handled below.
+  }
+  return { data: createEmptyData(), damaged: true, readable: false };
+}
+
+// Keeps a copy of damaged text before a save can overwrite it. Every different
+// copy gets its own key, so a later problem never replaces an earlier backup.
+// Returns true if a copy is safely stored.
+function backUp(rawText) {
+  try {
+    for (let number = 1; ; number++) {
+      const key = number === 1 ? BACKUP_KEY : `${BACKUP_KEY}-${number}`;
+      const existing = localStorage.getItem(key);
+      if (existing === rawText) return true; // already backed up
+      if (existing === null) {
+        localStorage.setItem(key, rawText);
+        return true;
+      }
+    }
+  } catch {
+    return false;
   }
 }
 
-export function loadData() {
-  let rawText = null;
+// ---------- Warning for the user ----------
 
+// The latest problem found, as a sentence to show on screen. It is remembered
+// until the page is reloaded, even after a save has replaced the damaged data.
+let warning = null;
+
+export function getDataWarning() {
+  return warning;
+}
+
+function warn(text) {
+  if (warning !== text) console.warn(`HomeFix: ${text}`);
+  warning = text;
+}
+
+function count(number, word) {
+  return `${number} ${word}${number === 1 ? '' : 's'}`;
+}
+
+function describeDamage({ readable, problems }, backedUp) {
+  let text = 'Your saved data could not be read.';
+  if (readable) {
+    const found = [];
+    if (problems.removed) found.push(`${count(problems.removed, 'record')} left out`);
+    if (problems.cleared) found.push(`${count(problems.cleared, 'value')} cleared`);
+    text = `Some saved data was damaged: ${found.join(', ')}.`;
+  }
+  return backedUp
+    ? `${text} A copy of the original data is kept in this browser.`
+    : `${text} A backup copy could not be made, so changes cannot be saved.`;
+}
+
+// ---------- Loading and saving ----------
+
+export function loadData() {
+  let rawText;
   try {
     rawText = localStorage.getItem(STORAGE_KEY);
-    if (rawText === null) {
-      return createEmptyData(); // first visit: nothing saved yet
-    }
-
-    const parsed = JSON.parse(rawText); // throws an error if the text is not valid JSON
-    if (hasValidShape(parsed)) {
-      return parsed;
-    }
-    console.warn('HomeFix: saved data has an unexpected shape. Starting empty.');
-  } catch (error) {
-    console.error('HomeFix: could not read saved data.', error);
+  } catch {
+    warn('This browser is blocking storage, so your data cannot be loaded or saved.');
+    return createEmptyData();
   }
 
-  backUpUnreadableData(rawText);
-  return createEmptyData();
+  if (rawText === null) {
+    return createEmptyData(); // first visit: nothing saved yet
+  }
+
+  const result = readText(rawText);
+  if (result.damaged) {
+    warn(describeDamage(result, backUp(rawText)));
+  }
+  return result.data;
 }
 
 // Returns true if the data was saved, false if something went wrong
 // (for example storage is full or blocked by the browser).
 export function saveData(data) {
   try {
+    // Never overwrite damaged data that has no backup.
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current !== null && readText(current).damaged && !backUp(current)) {
+      return false;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;
   } catch (error) {

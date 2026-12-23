@@ -117,9 +117,9 @@ The development is divided into nine stages. Stages marked "done" are finished.
 - Calculate appliance and maintenance statistics from the saved data.
 - Display overdue tasks, tasks due in the next 30 days and recent activity.
 
-### Phase 7 – Data Persistence (partly done)
+### Phase 7 – Data Persistence (done)
 - Basic LocalStorage saving and loading was built together with Phase 3 and reused for maintenance tasks and repairs.
-- Remaining: review how missing or corrupted data is handled for every record type, and test persistence thoroughly.
+- Every saved record is checked when loaded. Damaged data is backed up in the browser and the app shows a warning.
 
 ### Phase 8 – Testing and Refinement (planned)
 - Test all features, form validation, status calculations and responsive layouts.
@@ -140,7 +140,7 @@ The project will be considered complete when the following requirements are met:
 - [x] Users can mark maintenance tasks as completed.
 - [x] Users can record appliance repairs and associated costs.
 - [x] The dashboard displays relevant appliance and maintenance information.
-- [ ] Application data is saved and remains available after refreshing the browser.
+- [x] Application data is saved and remains available after refreshing the browser.
 - [ ] The application has a functional and user-friendly interface.
 - [ ] The application works on both desktop and mobile devices.
 - [ ] The main functionality has been tested and works as expected.

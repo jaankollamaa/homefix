@@ -9,7 +9,7 @@ const LATEST_DATE = '2100-12-31';
 // ---------- Shared ----------
 
 // "2024-02-30" has the right shape but is not a real date, so we check both.
-function isRealDate(text) {
+export function isRealDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const [year, month, day] = text.split('-').map(Number);
   const date = new Date(year, month - 1, day);

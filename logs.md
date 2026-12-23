@@ -259,3 +259,21 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** All 55 tests pass. I checked the dashboard with sample data in dark mode on a desktop-sized screen and in light mode on a mobile-sized screen.
 **What I learned:** How to build an overview from data that other pages already save.
 **Next:** Phase 7 – Data persistence.
+
+## 2026-12-23 – Safe loading of saved data
+**Phase:** 7 – Data Persistence
+**What I did:**
+- Every appliance, task and repair is now checked when it is loaded.
+- Damaged data is backed up in the browser before it can be overwritten, and the app shows a warning.
+- Added tests for the record checks, unreadable text and blocked storage. `test.html` now has 69 tests.
+- Marked Phase 7 as done in the README.
+**Files changed:** js/record-checks.js (new), js/storage.js, js/validation.js, js/main.js, index.html, test.html, README.md, logs.md
+**Decisions and why:**
+- A record missing something essential is left out instead of guessed. A damaged optional value is only cleared, so the rest of the record survives.
+- Each different damaged copy gets its own backup, so a later problem does not replace an earlier one.
+- If a backup cannot be made, saving is refused, so nothing is lost.
+- Restoring a backup is still manual. Export and import stays a future improvement.
+**Problems and fixes:** An older test used a task without a due date, which the new check correctly left out. I added the date to the test data.
+**Tested:** All 69 tests pass. In the browser I checked the warning with damaged sample data, and that data stayed after a reload and after closing and reopening the tab. I have not yet checked it after restarting the whole browser.
+**What I learned:** Saved data cannot be trusted just because the app wrote it, so it is worth checking when it is read.
+**Next:** Phase 8 – Testing and refinement.
