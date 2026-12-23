@@ -225,3 +225,20 @@ Activity log for the HomeFix project (Household Maintenance and Repair Tracker).
 **Tested:** Not applicable (documentation only).
 **What I learned:** How issues, branches and squash merges fit together.
 **Next:** Phase 6 – Dashboard.
+
+## 2026-12-23 – Fixed data loss with two open tabs
+**Phase:** Bug fix
+**What I did:**
+- Fixed a bug where saving in one tab silently erased changes made in another tab.
+- Editing or completing a record that was deleted in another tab now shows an error.
+- Added four tests for these cases to `test.html`, which now has 50 tests.
+**Files changed:** js/store.js, js/views/appliances.js, js/views/maintenance.js, js/views/repairs.js, test.html, logs.md
+**Decisions and why:**
+- The app no longer keeps its own copy of the data. It reads LocalStorage before every read and change, which is simple and fast enough for this amount of data.
+- A tab that is already open shows other tabs' changes the next time it redraws, so a half-filled form is never wiped.
+- If the same record is edited in two tabs, the last save still wins.
+- The tests use a pretend LocalStorage, so they never touch real saved data.
+**Problems and fixes:** While testing, one tab was still running the old code because changing the `#` part of the address does not reload the page. A full reload fixed it.
+**Tested:** All 50 tests pass. I also checked adding in two tabs and editing a deleted appliance in the browser.
+**What I learned:** All tabs of a site share the same LocalStorage, so a cached copy can go out of date.
+**Next:** Phase 6 – Dashboard.

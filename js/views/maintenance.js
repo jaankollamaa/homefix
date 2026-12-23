@@ -73,6 +73,12 @@ function focusElement(selector) {
 }
 
 function openForm(id = null) {
+  // Another tab may have deleted the record since this page was drawn.
+  if (id !== null && !getTasks().some((record) => record.id === id)) {
+    message = { type: 'error', text: 'That task no longer exists.' };
+    draw();
+    return;
+  }
   editingId = id;
   formOpen = true;
   message = null;

@@ -62,11 +62,12 @@
     }
 
     // Load the code under test. If a file fails to load, show why.
-    let validation, utils, status;
+    let validation, utils, status, store;
     try {
       validation = await import('./js/validation.js');
       utils = await import('./js/utils.js');
       status = await import('./js/status.js');
+      store = await import('./js/store.js');
     } catch (error) {
       summary.textContent = `Could not load the code: ${error.message}`;
       summary.className = 'has-fail';
@@ -223,6 +224,69 @@
     test('daysBetween is not fooled by the clocks going back (October)', () => {
       expectEqual(daysBetween('2026-10-24', '2026-10-26'), 2);
     });
+
+    // ---------------------------------------------------------
+    group('Store: changes made in another tab');
+
+    // The store is given a pretend LocalStorage while these tests run, so your
+    // real saved data is never read or changed.
+    const realStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    const fakeItems = new Map();
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (key) => fakeItems.get(key) ?? null,
+        setItem: (key, value) => fakeItems.set(key, String(value)),
+      },
+    });
+
+    // What "another tab" has saved: this writes straight to storage.
+    function otherTabSaves(changes) {
+      const empty = { version: 1, appliances: [], tasks: [], repairs: [] };
+      fakeItems.set('homefix-data', JSON.stringify({ ...empty, ...changes }));
+    }
+
+    const oven = { id: 'a1', name: 'Oven' };
+    const clean = { id: 't1', applianceId: 'a1', title: 'Clean', completedAt: null };
+    const names = () => store.getAppliances().map((a) => a.name);
+
+    test('adding keeps a record saved by another tab', () => {
+      otherTabSaves({});
+      store.getAppliances(); // this tab has already looked at the data
+      otherTabSaves({ appliances: [oven] });
+      store.addAppliance({ name: 'Fridge' });
+      expectEqual(names(), ['Oven', 'Fridge']);
+    });
+    test('editing, completing and deleting keep records saved by another tab', () => {
+      const tap = { id: 'a2', name: 'Tap' };
+      otherTabSaves({ appliances: [oven, tap], tasks: [clean] });
+      store.updateAppliance('a1', { name: 'Big oven' });
+      store.setTaskCompleted('t1', '2026-06-15');
+      store.deleteAppliance('a2');
+      expectEqual(names(), ['Big oven']);
+      expectEqual(store.getTasks()[0].completedAt, '2026-06-15');
+    });
+    test('reading shows what another tab saved', () => {
+      otherTabSaves({ appliances: [oven] });
+      expectEqual(names(), ['Oven']);
+      otherTabSaves({});
+      expectEqual(names(), []);
+    });
+    test('editing a record deleted in another tab is an error', () => {
+      otherTabSaves({});
+      for (const change of [
+        () => store.updateAppliance('a1', { name: 'x' }),
+        () => store.updateTask('t1', { title: 'x' }),
+        () => store.setTaskCompleted('t1', null),
+        () => store.updateRepair('r1', { problem: 'x' }),
+      ]) {
+        let message = '';
+        try { change(); } catch (error) { message = error.message; }
+        expectTrue(message.includes('no longer exists'), 'expected an error');
+      }
+    });
+
+    Object.defineProperty(window, 'localStorage', realStorage);
 
     // ---------------------------------------------------------
     summary.textContent = `${passed} passed, ${failed} failed`;

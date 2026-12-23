@@ -4,28 +4,38 @@
 import { loadData, saveData } from './storage.js';
 import { generateId } from './utils.js';
 
-let data = loadData(); // loaded once, when the app starts
+// Nothing is cached here: every read and every change starts from what is saved
+// right now. Another open tab may have changed it, and saving an old copy would
+// silently erase that tab's changes.
 
-// Saves a new version of the data. If saving fails we throw an error and keep
-// the old data, so the screen never shows something that was not really saved.
+// Saves a new version of the data. If saving fails we throw an error, so the
+// screen never shows something that was not really saved.
 function commit(newData) {
   if (!saveData(newData)) {
     throw new Error(
       'Could not save your data. Your browser’s storage may be full or blocked.'
     );
   }
-  data = newData;
+}
+
+// Stops an edit of a record that no longer exists (deleted in another tab),
+// which would otherwise look successful while saving nothing.
+function requireExisting(records, id, name) {
+  if (!records.some((record) => record.id === id)) {
+    throw new Error(`That ${name} no longer exists. It may have been deleted in another tab.`);
+  }
 }
 
 // ---------- Appliances ----------
 
 // Returns the saved appliances. Treat the result as read-only.
 export function getAppliances() {
-  return data.appliances;
+  return loadData().appliances;
 }
 
 // "fields" must already be validated (see validation.js).
 export function addAppliance(fields) {
+  const data = loadData();
   const appliance = {
     id: generateId(),
     ...fields,
@@ -36,6 +46,8 @@ export function addAppliance(fields) {
 }
 
 export function updateAppliance(id, fields) {
+  const data = loadData();
+  requireExisting(data.appliances, id, 'appliance');
   const appliances = data.appliances.map((appliance) =>
     appliance.id === id ? { ...appliance, ...fields } : appliance
   );
@@ -45,6 +57,7 @@ export function updateAppliance(id, fields) {
 // Removes the appliance together with its maintenance tasks and repairs,
 // so no record is left pointing at an appliance that no longer exists.
 export function deleteAppliance(id) {
+  const data = loadData();
   commit({
     ...data,
     appliances: data.appliances.filter((appliance) => appliance.id !== id),
@@ -56,7 +69,7 @@ export function deleteAppliance(id) {
 // A task or repair must always belong to an appliance that exists. The forms
 // only offer existing appliances, but the data layer checks too, so the rule
 // never depends on the screen (for example if another tab deleted the appliance).
-function requireExistingAppliance(applianceId) {
+function requireExistingAppliance(data, applianceId) {
   if (!data.appliances.some((appliance) => appliance.id === applianceId)) {
     throw new Error('That appliance no longer exists. Please choose another one.');
   }
@@ -66,11 +79,12 @@ function requireExistingAppliance(applianceId) {
 
 // Returns the saved tasks. Treat the result as read-only.
 export function getTasks() {
-  return data.tasks;
+  return loadData().tasks;
 }
 
 export function addTask(fields) {
-  requireExistingAppliance(fields.applianceId);
+  const data = loadData();
+  requireExistingAppliance(data, fields.applianceId);
   const task = {
     id: generateId(),
     ...fields,
@@ -82,8 +96,10 @@ export function addTask(fields) {
 }
 
 export function updateTask(id, fields) {
+  const data = loadData();
+  requireExisting(data.tasks, id, 'task');
   if (fields.applianceId !== undefined) {
-    requireExistingAppliance(fields.applianceId);
+    requireExistingAppliance(data, fields.applianceId);
   }
   const tasks = data.tasks.map((task) =>
     task.id === id ? { ...task, ...fields } : task
@@ -93,6 +109,8 @@ export function updateTask(id, fields) {
 
 // completedAt is a "YYYY-MM-DD" date to complete the task, or null to reopen it.
 export function setTaskCompleted(id, completedAt) {
+  const data = loadData();
+  requireExisting(data.tasks, id, 'task');
   const tasks = data.tasks.map((task) =>
     task.id === id ? { ...task, completedAt } : task
   );
@@ -100,6 +118,7 @@ export function setTaskCompleted(id, completedAt) {
 }
 
 export function deleteTask(id) {
+  const data = loadData();
   commit({ ...data, tasks: data.tasks.filter((task) => task.id !== id) });
 }
 
@@ -107,12 +126,13 @@ export function deleteTask(id) {
 
 // Returns the saved repairs. Treat the result as read-only.
 export function getRepairs() {
-  return data.repairs;
+  return loadData().repairs;
 }
 
 // "fields" must already be validated (see validateRepair).
 export function addRepair(fields) {
-  requireExistingAppliance(fields.applianceId);
+  const data = loadData();
+  requireExistingAppliance(data, fields.applianceId);
   const repair = {
     id: generateId(),
     ...fields,
@@ -123,8 +143,10 @@ export function addRepair(fields) {
 }
 
 export function updateRepair(id, fields) {
+  const data = loadData();
+  requireExisting(data.repairs, id, 'repair');
   if (fields.applianceId !== undefined) {
-    requireExistingAppliance(fields.applianceId);
+    requireExistingAppliance(data, fields.applianceId);
   }
   const repairs = data.repairs.map((repair) =>
     repair.id === id ? { ...repair, ...fields } : repair
@@ -133,5 +155,6 @@ export function updateRepair(id, fields) {
 }
 
 export function deleteRepair(id) {
+  const data = loadData();
   commit({ ...data, repairs: data.repairs.filter((repair) => repair.id !== id) });
 }
